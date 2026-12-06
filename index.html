@@ -289,6 +289,7 @@ table.tv th{background:var(--note2)}
           <button type="button" data-t="two">Two-step</button>
         </div>
         <div class="seg" role="group" aria-label="Shape" id="tshape">
+          <button type="button" data-k="2">Line</button>
           <button type="button" data-k="3">Triangle</button>
           <button type="button" data-k="4">Quadrilateral</button>
         </div>
@@ -310,7 +311,7 @@ table.tv th{background:var(--note2)}
           <div class="paper purple" style="margin-top:28px">
             <h2 class="hd">Floor crew this round</h2>
             <div class="crew" id="tcrew"></div>
-            <p class="note">Each vertex student holds a letter card. Stretch yarn between vertices to make the shape. Everyone in a seat writes the new coordinates before the reveal.</p>
+            <p class="note">Each crew member holds a letter card. For a line, two students stretch the rope through A and B; for a shape, stretch yarn between the vertices. Everyone in a seat writes the new coordinates before the reveal.</p>
           </div>
         </div>
       </div>
@@ -893,15 +894,27 @@ function makeTrans(){
     const vals=kinds.includes('dh')?[-4,-2,0,2,4]:kinds.includes('d2')?[-2,-1,0,1,2]:[-4,-3,-2,-1,0,1,2,3,4];
     const P=[];while(P.length<k){const p=[vals[ri(rng,vals.length)],vals[ri(rng,vals.length)]];if(!P.some(q=>q+''===p+''))P.push(p)}
     const shape=k===4?hull(P):P;if(shape.length!==k)continue;
-    if(area2(shape)<(kinds.includes('d2')?4:k===4?10:6))continue;
+    if(k===2){if(dist(shape[0],shape[1])<3)continue}else if(area2(shape)<(kinds.includes('d2')?4:k===4?10:6))continue;
     let cur=shape,ok=true;const stages=[shape];
     for(const s of steps){cur=cur.map(s.f);if(cur.some(p=>Math.abs(p[0])>LIM||Math.abs(p[1])>LIM))ok=false;stages.push(cur)}
     if(!ok)continue;
     const key=a=>a.map(p=>p+'').sort().join('|');if(key(cur)===key(shape))continue;
     if(cur.filter((p,i)=>shape.some(q=>q+''===p+'')).length>1)continue;
+    if(k===2){const L0=built(shape[0],shape[1]),L1=built(cur[0],cur[1]);
+      if(!L0.v&&L0.c.d!==1||!L1.v&&L1.c.d!==1)continue;
+      if(lineKeyB(L0)===lineKeyB(L1))continue;
+      if((L0.v||L0.s.n===0)&&rng()<.7)continue;
+      return{shape,steps,stages,image:cur,L0,L1}}
     return{shape,steps,stages,image:cur};
   }
 }
+const lineKeyB=B=>B.v?'v'+B.x:`${B.s.n}/${B.s.d},${B.c.n}/${B.c.d}`;
+const bSlope=B=>B.v?'undefined':slopeHTML(B.s);
+function slopeNote(A,B){
+  const hv=x=>x.v?'v':x.s.n===0?'h':null;
+  if((A.v&&B.v)||(!A.v&&!B.v&&A.s.n===B.s.n&&A.s.d===B.s.d))return`Same slope (${bSlope(A)}), so the new line is <b>parallel</b> to the original.`;
+  if((hv(A)&&hv(B)&&hv(A)!==hv(B))||(!A.v&&!B.v&&A.s.n*B.s.n===-A.s.d*B.s.d))return`The slope went from ${bSlope(A)} to ${bSlope(B)}: opposite reciprocals, so the new line is <b>perpendicular</b> to the original.`;
+  return`The slope changed from ${bSlope(A)} to ${bSlope(B)}.`}
 let TR=null;const TSTEPS=3,LET='ABCD';
 function renderTrans(){
   setPressed('#ttype','t',st.tType);setPressed('#tshape','k',st.tShape);
@@ -910,19 +923,21 @@ function renderTrans(){
   const g=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',rot:'Rotation',dil:'Dilation'}[TR.steps[0].g];
   $('#tBadge').textContent=g;
   const L=TR.shape.map((p,i)=>`<b>${LET[i]}</b> ${pt(p)}`).join('&emsp; ');
-  let h=`<p class="who">Vertex crew, stand on:</p><p class="say" style="font-size:20px">${L}</p>`;
-  if(st.tStep===0)h+=`<p class="say">Stretch yarn around the vertices. Seats: what kind of ${st.tShape===3?'triangle':'quadrilateral'} is it?</p>`;
+  const isLine=st.tShape===2;
+  let h=`<p class="who">${isLine?'Rope crew':'Vertex crew'}, stand on:</p><p class="say" style="font-size:20px">${L}</p>`;
+  if(isLine&&st.tStep>=1)h+=`<p class="say">Line: <b class="eq" style="color:var(--blue)">${builtHTML(TR.L0)}</b></p>`;
+  if(st.tStep===0)h+=isLine?`<p class="say">Stretch the rope through A and B, past both ends. Seats: write the equation of this line.</p>`:`<p class="say">Stretch yarn around the vertices. Seats: what kind of ${st.tShape===3?'triangle':'quadrilateral'} is it?</p>`;
   if(st.tStep>=1){h+=`<p class="who">The move:</p>`+TR.steps.map((s,i)=>`<p class="big b" style="font-size:clamp(22px,2.4vw,28px);white-space:normal">${TR.steps.length>1?`${i+1}. `:''}${s.txt}</p>`).join('');
-    if(st.tStep===1)h+=`<p class="say">Vertex crew: walk to your new spots. Seats: write the coordinates of ${LET.slice(0,st.tShape).split('').map(c=>c+'′').join(', ')}.</p>`}
+    if(st.tStep===1)h+=`<p class="say">${isLine?'Rope crew':'Vertex crew'}: walk to your new spots. Seats: write the coordinates of ${LET.slice(0,st.tShape).split('').map(c=>c+'′').join(', ')}${isLine?' and the equation of the new line':''}.</p>`}
   if(st.tStep>=2){
     h+=`<div class="tmap">${TR.shape.map((p,i)=>`<span class="p">${LET[i]} ${pt(p)}</span><span>→</span><span class="q">${LET[i]}′ ${pt(TR.image[i])}</span>`).join('')}</div>`;
-    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p></div>`}
+    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--berry)">${builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
   $('#tBody').innerHTML=h;
   $('#tDots').innerHTML=Array.from({length:TSTEPS},(_,i)=>`<i class="${i<=st.tStep?'on':''}"></i>`).join('');
   $('#tBack').disabled=st.tStep===0&&st.tRound===1;
   $('#tNext').textContent=['Give the move ▶','Reveal the image ▶','Next round ▶'][st.tStep];
   const c=roster((st.tRound-1)*(st.tShape+1),st.tShape+1);
-  $('#tcrew').innerHTML=TR.shape.map((_,i)=>`<b>Vertex ${LET[i]}</b><span>#${c[i]}</span>`).join('')+`<b>Rule checker</b><span>#${c[st.tShape]}</span>`;
+  $('#tcrew').innerHTML=TR.shape.map((_,i)=>`<b>${st.tShape===2?'Rope holder':'Vertex'} ${LET[i]}</b><span>#${c[i]}</span>`).join('')+`<b>Rule checker</b><span>#${c[st.tShape]}</span>`;
   drawTrans();save();
 }
 const transSvg=$('#transSvg');
@@ -941,9 +956,10 @@ function drawTrans(){
     });
     if(TR.steps.length>1)o+=poly(TR.stages[1],'var(--gold)',.08,'6 5');
   }
-  o+=poly(TR.shape,'var(--blue)',.16);
+  const fullB=(B,col)=>B.v?K.line(0,0,B.x,col):K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col);
+  if(st.tShape===2)o+=fullB(TR.L0,'var(--blue)')+K.rope(TR.shape[0],TR.shape[1],'var(--blue)');else o+=poly(TR.shape,'var(--blue)',.16);
   if(st.tStep>=2){
-    o+=poly(TR.image,'var(--berry)',.16);
+    if(st.tShape===2)o+=fullB(TR.L1,'var(--berry)')+K.rope(TR.image[0],TR.image[1],'var(--berry)');else o+=poly(TR.image,'var(--berry)',.16);
     TR.steps.forEach((s,i)=>{if(s.g==='tr')TR.stages[i].forEach((p,j)=>{const q=TR.stages[i+1][j],len=Math.hypot(q[0]-p[0],q[1]-p[1])*u,sh=Math.min(.25,14/len);
       const a=[p[0]+(q[0]-p[0])*sh,p[1]+(q[1]-p[1])*sh],b=[q[0]-(q[0]-p[0])*sh,q[1]-(q[1]-p[1])*sh];
       o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="${K.arrow}"/>`})});

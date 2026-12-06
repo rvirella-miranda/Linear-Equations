@@ -160,6 +160,7 @@ table.tv th{background:var(--note2)}
       </div>
       <div class="fld">Students <span class="num"><button type="button" id="sMinus" aria-label="Fewer students">−</button><output id="size">21</output><button type="button" id="sPlus" aria-label="More students">+</button></span></div>
       <div class="fld">Set <span class="num"><button type="button" id="cMinus" aria-label="Previous set">−</button><output id="code">1</output><button type="button" id="cPlus" aria-label="Next set">+</button></span></div>
+      <div class="fld">Group size <span class="seg" role="group" aria-label="Group size" id="gsize"><button type="button" data-g="2">2</button><button type="button" data-g="3">3</button><button type="button" data-g="4">4</button><button type="button" data-g="5">5</button></span></div>
       <button type="button" class="btn" id="pPrint">Print cards</button>
     </div>
     <p class="note" id="sizeNote"></p>
@@ -394,58 +395,60 @@ function ps(L,k){const s=L.s,x1=s.d*k,y1=L.b+s.n*k;
   const left=y1===0?'y':`y ${y1<0?'+':MINUS} ${Math.abs(y1)}`;
   const m=s.d===1&&s.n===1?'':s.d===1&&s.n===-1?MINUS:fr(s.n,s.d);
   return`${left} = ${m}(x ${x1<0?'+':MINUS} ${Math.abs(x1)})`}
-const eqHTML=c=>c.form==='si'?si(c):c.form==='std'?std(c,1):c.form==='std2'?std(c,2):ps(c,c.k);
+const eqHTML=c=>c.form==='mb'?`slope ${slopeHTML(c.s)}<br>y-intercept ${N(c.b)}`:c.form==='si'?si(c):c.form==='std'?std(c,1):c.form==='std2'?std(c,2):ps(c,c.k);
 
 /* ---------- Find Your Partners ---------- */
 const CLS=[[1,1,1],[2,1,1],[-2,1,1],[3,1,1],[-3,1,1],[4,1,1],[-4,1,1],[2,3,1],[-2,3,1],[3,4,2],[-3,4,2],[5,1,2],[-5,1,2],[2,5,3],[-2,5,3]];
 const LETTERS='ABCDEFGHIJKLMN';
 const TOPTAG={pp:'PP',par:'PA',perp:'PE',tr:'TR'};
 function classPool(level,rng){return shuffle(rng,CLS.filter(c=>c[2]<=level)).concat(shuffle(rng,CLS.filter(c=>c[2]>level)))}
-function formsFor(level,hv,rng){return level===1?['si','si','si','si']:hv?shuffle(rng,['si','std2','si','std2']):level===2?shuffle(rng,['si','std','ps','si']):shuffle(rng,['std2','ps','std','si'])}
 function psK(rng,s,b){if(s.v||s.n===0)return 1;const ks=shuffle(rng,[1,-1,2,-2]).filter(k=>Math.abs(s.d*k)<=8&&Math.abs(b+s.n*k)<=9);return ks[0]||1}
 function invMove(t,[m,b],k){const r={up:[m,b-k],down:[m,b+k],left:[m,b-m*k],right:[m,b+m*k],rx:[-m,-b],ry:[-m,b],st:[m/2,b/2],sh:[2*m,2*b]}[t];return r}
-function makeSet(topic,level,size,code){
-  const rng=mulberry32(hashStr(`p-${topic}-${level}-${size}-${code}`));
-  const groups=[],cards=[];
+function formsFor(level,hv,rng,n){const base=level===1?['si']:hv?['si','std2']:level===2?['si','std','ps']:['std2','ps','std','si'];
+  const out=[];while(out.length<n)out.push(...shuffle(rng,base.slice()));return out.slice(0,n)}
+function groupSizes(size,k){const g=Math.max(1,Math.floor(size/k)),a=Array(g).fill(k);for(let i=0;i<size-g*k;i++)a[i%g]++;return a}
+function makeSet(topic,level,size,code,k=3){
+  const rng=mulberry32(hashStr(`p-${topic}-${level}-${size}-${code}-g${k}`));
+  const groups=[],cards=[],sizes=groupSizes(size,k),g=sizes.length;
   if(topic==='tr'){
-    const g=Math.floor(size/3),fours=size%3,targets=[],seen=new Set();
+    const targets=[],seen=new Set();
     while(targets.length<g){const m=[1,2,3,-1,-2,-3,4,-4][ri(rng,level===3?8:6)],b=ri(rng,15)-7,key=m+','+b;if(!seen.has(key)){seen.add(key);targets.push([m,b])}}
     const types=level===1?['up','down']:level===2?['left','right','up','down']:['rx','ry','st','sh','left','right','up','down'];
     targets.forEach((t,i)=>{
-      const n=i<fours?4:3,mvs=[],used=new Set();let tries=0;
-      while(mvs.length<(n===4?3:2)&&tries++<500){
-        const ty=types[ri(rng,mvs.length===0&&level>1?(level===2?2:4):types.length)],k=1+ri(rng,5),base=invMove(ty,t,k);
+      const n=sizes[i],nEq=n>=5?2:1,mvs=[],used=new Set();let tries=0;
+      while(mvs.length<n-nEq&&tries++<800){
+        const ty=types[ri(rng,mvs.length===0&&level>1?(level===2?2:4):types.length)],kk=1+ri(rng,5),base=invMove(ty,t,kk);
         if(!okEq(base)||Math.abs(base[1])>12||seen.has(base+'')||used.has(base+''))continue;
-        const chk=MOVES[ty](base,k);if(!chk||chk+''!==t+'')continue;
-        if(mvs.some(x=>x.mv[0]===ty&&mvs.length<2&&types.length>2))continue;
-        used.add(base+'');mvs.push({base,mv:[ty,k]});
+        const chk=MOVES[ty](base,kk);if(!chk||chk+''!==t+'')continue;
+        if(mvs.some(x=>x.mv[0]===ty&&mvs.length<2&&types.length>2&&tries<400))continue;
+        used.add(base+'');mvs.push({base,mv:[ty,kk]});
       }
       const members=mvs.map(x=>({s:S(t[0]),b:t[1],form:'tr',base:{s:S(x.base[0]),b:x.base[1]},mv:x.mv,group:i,role:'p'}));
-      const ef=level===1?'si':level===2?['std','ps','si'][ri(rng,3)]:['std2','ps'][ri(rng,2)];
-      const ec={s:S(t[0]),b:t[1],form:ef,group:i,role:'q'};ec.k=psK(rng,ec.s,ec.b);members.push(ec);
+      const ef=shuffle(rng,level===1?['si','mb']:level===2?['std','ps','si']:['std2','ps','std']);
+      for(let j=0;members.length<n;j++){const ec={s:S(t[0]),b:t[1],form:ef[j%ef.length],group:i,role:'q'};ec.k=psK(rng,ec.s,ec.b)*(j>=ef.length?-1:1);members.push(ec)}
       cards.push(...members);groups.push({letter:LETTERS[i],members});
     });
   }else{
-    const pool=classPool(level,rng),perpT=topic==='perp';
-    const g=perpT?Math.floor(size/2):Math.floor(size/3),extra=perpT?size%2:size%3;
+    const pool=classPool(level,rng);
     for(let i=0;i<g;i++){
-      let P;const hv=level===3&&i===0;
-      if(hv)P=rng()<.5?S(0):VERT;else{const c=pool[i],base=S(c[0],c[1]);P=rng()<.5?base:perp(base)}
+      const n=sizes[i];let P;const hv=level===3&&i===0;
+      if(hv)P=rng()<.5?S(0):VERT;else{const c=pool[i%pool.length],base=S(c[0],c[1]);P=rng()<.5?base:perp(base)}
       const Q=perp(P);
-      const slopes=topic==='pp'?(i<extra?[P,P,Q,Q]:[P,P,Q]):topic==='par'?(i<extra?[P,P,P,P]:[P,P,P]):(i<extra?[P,P,Q]:[P,Q]);
-      const forms=formsFor(level,hv,rng),used=new Map();
+      const nP=topic==='par'?n:topic==='pp'&&n===2?(rng()<.5?2:1):Math.ceil(n/2);
+      const slopes=Array.from({length:n},(_,j)=>j<nP?P:Q);
+      const forms=formsFor(level,hv,rng,n),used=new Map();
       const members=slopes.map((s,j)=>{
         const key=s.v?'v':s.n+'/'+s.d,u=used.get(key)||[];
         let b;do{b=ri(rng,13)-6}while(u.includes(b)||(b===0&&(hv||rng()<.6)));
         u.push(b);used.set(key,u);
-        const role=topic==='par'||s===P?'p':'q';
+        const role=s===P?'p':'q';
         const card={s,b,form:forms[j],k:1,group:i,role};card.k=psK(rng,s,b);return card});
       cards.push(...members);groups.push({letter:LETTERS[i],members});
     }
   }
   shuffle(rng,cards).forEach((c,i)=>c.num=i+1);
   groups.forEach(g=>g.members.sort((a,b)=>a.num-b.num));
-  return{topic,level,size,code,groups,cards};
+  return{topic,level,size,code,k,groups,cards};
 }
 function relation(a,b){const sa=a.s,sb=b.s;
   if(sa.v||sb.v)return sa.v&&sb.v?'par':(sa.v?sb.n===0:sa.n===0)?'perp':null;
@@ -455,7 +458,7 @@ const cardInner=c=>c.form==='tr'?`<span class="eq">${si(c.base)}</span><span cla
 window.PPL={makeSet,relation,eqHTML,si,cardInner};
 
 const st={tab:'partners',pTopic:'pp',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
-  mTopic:'tr',mLevel:1,mShape:'loop',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
+  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('lotm')||'{}'));st.key=false;st.mKey=false}catch(e){}
 const save=()=>{try{localStorage.setItem('lotm',JSON.stringify(st))}catch(e){}};
 let SET;
@@ -469,32 +472,34 @@ function miniGraph(lines){
 const DASH=['','6 4','2 4','10 3'];
 const LVLAB={line:['y = mx + b','mixed forms','traps'],tr:['up and down','left and right','reflect and stretch'],mline:['y = mx + b','mixed forms','fractions and traps']};
 const P_TEXT={
-  pp:{how:['<b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn’t already.','<b>Mingle:</b> find <b>every</b> classmate whose line is parallel or perpendicular to yours. That’s your group, 3 people (sometimes 4).','<b>Prove it:</b> the group writes each line in slope-intercept form and shows why each pair is parallel or perpendicular.','<b>Check:</b> open the key below and graph each group on the board.'],
-    note:'Each group of 3 has two parallel lines plus one line perpendicular to both. Groups of 4 make a rectangle: two pairs of parallel lines, perpendicular to each other.',
+  pp:{how:['<b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn’t already.','<b>Mingle:</b> find <b>every</b> classmate whose line is parallel or perpendicular to yours. That’s {G}.','<b>Prove it:</b> the group writes each line in slope-intercept form and shows why each pair is parallel or perpendicular.','<b>Check:</b> open the key below and graph each group on the board.'],
+    note:'Each group uses two slopes that are perpendicular to each other: lines with the same slope are parallel, and lines with the other slope are perpendicular to them. A group of 4 makes a rectangle.',
     deb:['Slopes 2 and −2 are opposites. Why aren’t those lines perpendicular?','Which card took longest to identify? What made it hard?','If two lines have the same slope <i>and</i> the same y-intercept, what’s going on?','Multiply the two perpendicular slopes in your group. What do you notice?'],
     lvl:['Level 1: every card in slope-intercept form, with look-alike slopes like 2 and −2 mixed in.','Level 2: slope-intercept, standard and point-slope forms mixed inside every group.','Level 3: scaled standard forms like 4x − 6y = 12, plus a group with a horizontal and a vertical line.']},
-  par:{how:['<b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn’t already.','<b>Mingle:</b> find <b>every</b> classmate whose line is parallel to yours: same slope, different y-intercept. Groups of 3 (sometimes 4).','<b>Prove it:</b> the group writes each line in slope-intercept form and points to the matching slopes.','<b>Check:</b> open the key below and graph each group on the board.'],
+  par:{how:['<b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn’t already.','<b>Mingle:</b> find <b>every</b> classmate whose line is parallel to yours: same slope, different y-intercept. That’s {G}.','<b>Prove it:</b> the group writes each line in slope-intercept form and points to the matching slopes.','<b>Check:</b> open the key below and graph each group on the board.'],
     note:'Every group shares one slope. No two groups share a slope, and no group’s slope is perpendicular to another’s, so each group is unique.',
     deb:['How can two equations that look different still be parallel?','y = 2x + 3 and 2x − y = 1: how do you know they’re parallel without graphing?','Can two parallel lines have the same y-intercept? What would that mean?','Which card took longest to identify? What made it hard?'],
     lvl:['Level 1: every card in slope-intercept form, with look-alike slopes like 2, −2 and ½ mixed in.','Level 2: slope-intercept, standard and point-slope forms mixed inside every group.','Level 3: scaled standard forms like 4x − 6y = 12, plus a group of horizontal or vertical lines.']},
-  perp:{how:['<b>2 min, alone:</b> find the slope of the line on your card, then the slope a perpendicular line would need.','<b>Pair up:</b> find the classmate whose line is perpendicular to yours.','<b>Prove it:</b> multiply your two slopes. Perpendicular slopes multiply to −1.','<b>Check:</b> open the key below and graph each pair on the board.'],
-    note:'Students work in pairs. With an odd count, one group has 3: two parallel lines that share the same perpendicular partner.',
+  perp:{how:['<b>2 min, alone:</b> find the slope of the line on your card, then the slope a perpendicular line would need.','{PERP}','<b>Prove it:</b> multiply the slopes of perpendicular lines. They always multiply to −1.','<b>Check:</b> open the key below and graph each group on the board.'],
+    note:'In a pair, the two lines are perpendicular. In bigger groups, each line is perpendicular to some lines in the group and parallel to the rest.',
     deb:['Slopes 2 and −2 are opposites. Why aren’t those lines perpendicular?','Multiply your slope by your partner’s. What do you get every time?','What line is perpendicular to a horizontal line?','Which card took longest to identify? What made it hard?'],
     lvl:['Level 1: every card in slope-intercept form, with traps like 2 and −2 or 2 and ½.','Level 2: slope-intercept, standard and point-slope forms mixed inside every pair.','Level 3: scaled standard forms, plus a pair with a horizontal and a vertical line.']},
-  tr:{how:['<b>2 min, alone:</b> if your card has a move, apply it and write the new equation. If it’s a plain equation, rewrite it as y = mx + b.','<b>Mingle:</b> find <b>everyone</b> whose card names the same line as yours. Groups of 3 (sometimes 4).','<b>Prove it:</b> each person shows how their card becomes the group’s line.','<b>Check:</b> open the key below and graph each group’s line on the board.'],
-    note:'Each group has two “line + move” cards that land on the same line, plus one plain equation card. Groups of 4 get a third move card.',
+  tr:{how:['<b>2 min, alone:</b> if your card has a move, apply it and write the new equation. If it’s a plain equation, rewrite it as y = mx + b.','<b>Mingle:</b> find <b>everyone</b> whose card names the same line as yours. That’s {G}.','<b>Prove it:</b> each person shows how their card becomes the group’s line.','<b>Check:</b> open the key below and graph each group’s line on the board.'],
+    note:'Most cards in a group are “line + move” cards that land on the same line. Each group also has one plain equation card (two in groups of 5 or more).',
     deb:['Shifting a line left 2 changed b by more than 2. Why?','Which moves changed the slope, and which never did?','Two different moves landed on the same line in your group. How is that possible?','Reflecting over the x-axis vs. the y-axis: what changes in the equation each time?'],
     lvl:['Level 1: shifts up and down, plus plain slope-intercept cards.','Level 2: adds shifts left and right, and equation cards in standard and point-slope form.','Level 3: adds reflections and vertical stretches and shrinks.']}};
 function renderPartners(){
-  const T=st.pTopic;SET=makeSet(T,st.level,st.size,st.code);
-  const tag=`${TOPTAG[T]}${st.level}-${String(st.code).padStart(2,'0')}`,tx=P_TEXT[T],lab=T==='tr'?LVLAB.tr:LVLAB.line;
+  const T=st.pTopic;SET=makeSet(T,st.level,st.size,st.code,st.gsize);
+  const tag=`${TOPTAG[T]}${st.level}-${String(st.code).padStart(2,'0')}·G${st.gsize}`,tx=P_TEXT[T],lab=T==='tr'?LVLAB.tr:LVLAB.line;
   $('#size').textContent=st.size;$('#code').textContent=st.code;
   setPressed('#ptopic','t',T);
   document.querySelectorAll('#lvl button').forEach((b,i)=>{b.textContent=`Level ${i+1} · ${lab[i]}`;b.setAttribute('aria-pressed',+b.dataset.l===st.level)});
   const sizes=SET.groups.map(g=>g.members.length),cnt=n=>sizes.filter(x=>x===n).length;
-  const words=[[2,'pair','pairs'],[3,'group of 3','groups of 3'],[4,'group of 4','groups of 4']].filter(([n])=>cnt(n)).map(([n,a,b])=>`${cnt(n)} ${cnt(n)>1?b:a}`);
+  const words=[...new Set(sizes)].sort((a,b)=>a-b).map(n=>n===2?`${cnt(n)} pair${cnt(n)>1?'s':''}`:`${cnt(n)} group${cnt(n)>1?'s':''} of ${n}`);
+  const big=Math.max(...sizes),few=big>st.gsize?` (${cnt(big)===1?'one group has':cnt(big)+' groups have'} ${big})`:'',G=st.gsize===2?`your partner${few}`:`your group of ${st.gsize}${few}`;
   $('#sizeNote').textContent=`Set ${tag}: ${st.size} cards, ${words.join(' and ')}. Each Set number is a different deck with its own answer key, so every class period can get different cards; the code in each card\u2019s corner (${tag}) tells you which key to use. Absent students? Lower the count to match, or play a card yourself.`;
-  $('#pHow').innerHTML=tx.how.map(x=>`<li>${x}</li>`).join('');$('#pHowNote').textContent=tx.note;
+  setPressed('#gsize','g',st.gsize);
+  $('#pHow').innerHTML=tx.how.map(x=>`<li>${x.replace('{G}',G).replace('{PERP}',st.gsize===2?'<b>Pair up:</b> find the classmate whose line is perpendicular to yours.':`<b>Mingle:</b> find everyone whose line is perpendicular to yours, then everyone perpendicular to <i>them</i>. That’s ${G}.`)}</li>`).join('');$('#pHowNote').textContent=tx.note;
   $('#pDeb').innerHTML=tx.deb.map(x=>`<li>${x}</li>`).join('');$('#lvlNote').textContent=tx.lvl[st.level-1];
   $('#deck').innerHTML=SET.cards.map(c=>`<div class="card${c.form==='tr'?' tc':''}" data-n="${c.num}"><span class="n">${c.num}</span><div>${cardInner(c)}</div><span class="code">${tag}</span></div>`).join('');
   $('#key').innerHTML=SET.groups.map(g=>{
@@ -509,6 +514,7 @@ function renderPartners(){
   $('#key').hidden=!st.key;$('#keyBtn').textContent=st.key?'Hide answer key':'Show answer key';
   save();
 }
+$('#gsize').onclick=e=>{const b=e.target.closest('button');if(b){st.gsize=+b.dataset.g;renderPartners()}};
 $('#ptopic').onclick=e=>{const b=e.target.closest('button');if(b){st.pTopic=b.dataset.t;renderPartners()}};
 $('#pPrint').onclick=()=>doPrint('partners');
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){st.level=+b.dataset.l;renderPartners()}};

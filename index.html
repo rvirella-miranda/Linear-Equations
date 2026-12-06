@@ -108,6 +108,7 @@ ol.steps li{margin:6px 0}
 .card.mc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 10px 20px;min-height:150px}
 .mc .lab{font-size:12px;font-weight:600;color:var(--muted)}
 .mc .mv{margin-top:6px;padding-top:8px;border-top:2px dashed var(--ol);align-self:stretch;font-weight:700;color:var(--berry);font-size:16px;line-height:1.3}
+.tc .mvs{display:block;margin-top:6px;font-weight:700;color:var(--berry);font-size:16px;line-height:1.25}
 .mc .tag{position:absolute;top:-12px;right:10px;padding:2px 10px;border-radius:999px;background:var(--gold);color:#fff;font-size:12px;font-weight:700}
 .snake{display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px;margin-top:22px}
 .snake .lk{padding:6px 12px;border:2px solid var(--ol);border-radius:999px;background:var(--note);font-size:15px;white-space:nowrap}
@@ -122,7 +123,7 @@ table.tv th,table.tv td{border:2px solid var(--ol);padding:4px 16px;text-align:c
 table.tv th{background:var(--note2)}
 .tmap{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:2px 12px;margin:8px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
 .tmap .p{color:var(--blue);font-weight:700}.tmap .q{color:var(--berry);font-weight:700}
-@media print{body{background:#fff}header,.tabs,.bar,.cols,.keyhead,.keygrid,.foot,#human{display:none!important}.deck{grid-template-columns:repeat(3,1fr);gap:0}.card{transform:none!important;box-shadow:none;border:1.5px dashed #888;border-radius:0;background:#fff!important;min-height:2.9in;break-inside:avoid}.card .eq{font-size:24px}}
+@media print{@page{margin:.4in}body{background:#fff!important;color:#222}header,.tabs,.bar,.cols,.keyhead,.foot,#human,.note{display:none!important}.wrap{padding:0;max-width:none}.deck{grid-template-columns:repeat(3,1fr);gap:0;margin:0}.card,.card:nth-child(n){transform:none!important;box-shadow:none;border:1.5px dashed #888;border-radius:0;background:#fff!important;min-height:3.25in;break-inside:avoid;color:#222}.card .n{top:10px;left:10px;background:none;color:#222;border:2px solid #222}.card .eq{font-size:24px}.mc .mv{color:#A23E3E}.keygrid,.snake{break-before:page;margin-top:0}.paper{box-shadow:none}.paper::before{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -143,13 +144,22 @@ table.tv th{background:var(--note2)}
 
   <section id="partners">
     <div class="bar">
+      <div class="seg" role="group" aria-label="Topic" id="ptopic">
+        <button type="button" data-t="pp">Parallel &amp; perpendicular</button>
+        <button type="button" data-t="par">Parallel</button>
+        <button type="button" data-t="perp">Perpendicular</button>
+        <button type="button" data-t="tr">Transformations</button>
+      </div>
+    </div>
+    <div class="bar">
       <div class="seg" role="group" aria-label="Level" id="lvl">
-        <button type="button" data-l="1">Level 1 · y = mx + b</button>
-        <button type="button" data-l="2">Level 2 · mixed forms</button>
-        <button type="button" data-l="3">Level 3 · traps</button>
+        <button type="button" data-l="1">Level 1</button>
+        <button type="button" data-l="2">Level 2</button>
+        <button type="button" data-l="3">Level 3</button>
       </div>
       <div class="fld">Students <span class="num"><button type="button" id="sMinus" aria-label="Fewer students">−</button><output id="size">21</output><button type="button" id="sPlus" aria-label="More students">+</button></span></div>
       <div class="fld">Set <span class="num"><button type="button" id="cMinus" aria-label="Previous set">−</button><output id="code">1</output><button type="button" id="cPlus" aria-label="Next set">+</button></span></div>
+      <button type="button" class="btn" id="pPrint">Print cards</button>
     </div>
     <p class="note" id="sizeNote"></p>
     <div class="deck" id="deck"></div>
@@ -157,22 +167,12 @@ table.tv th{background:var(--note2)}
     <div class="cols">
       <div class="paper">
         <h2 class="hd">How it runs</h2>
-        <ol class="steps">
-          <li><b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn't already.</li>
-          <li><b>Mingle:</b> find <b>every</b> classmate whose line is parallel or perpendicular to yours. That's your group, 3 people (sometimes 4).</li>
-          <li><b>Prove it:</b> the group writes each line in slope-intercept form and shows why each pair is parallel or perpendicular.</li>
-          <li><b>Check:</b> open the key below and graph each group on the board.</li>
-        </ol>
-        <p class="note">Each group of 3 has two parallel lines plus one line perpendicular to both. Groups of 4 make a rectangle: two pairs of parallel lines, perpendicular to each other.</p>
+        <ol class="steps" id="pHow"></ol>
+        <p class="note" id="pHowNote"></p>
       </div>
       <div class="paper purple">
         <h2 class="hd">Debrief questions</h2>
-        <ol class="steps">
-          <li>Slopes 2 and −2 are opposites. Why aren't those lines perpendicular?</li>
-          <li>Which card took longest to identify? What made it hard?</li>
-          <li>If two lines have the same slope <i>and</i> the same y-intercept, what's going on?</li>
-          <li>Multiply the two perpendicular slopes in your group. What do you notice?</li>
-        </ol>
+        <ol class="steps" id="pDeb"></ol>
         <p class="note" id="lvlNote"></p>
       </div>
     </div>
@@ -186,39 +186,39 @@ table.tv th{background:var(--note2)}
 
   <section id="match" hidden>
     <div class="bar">
-      <div class="seg" role="group" aria-label="Level" id="mlvl">
-        <button type="button" data-l="1">Level 1 · up and down</button>
-        <button type="button" data-l="2">Level 2 · left and right</button>
-        <button type="button" data-l="3">Level 3 · reflect and stretch</button>
+      <div class="seg" role="group" aria-label="Topic" id="mtopic">
+        <button type="button" data-t="tr">Transformations</button>
+        <button type="button" data-t="par">Parallel</button>
+        <button type="button" data-t="perp">Perpendicular</button>
+        <button type="button" data-t="pp">Parallel &amp; perpendicular</button>
       </div>
       <div class="seg" role="group" aria-label="Chain shape" id="mshape">
         <button type="button" data-s="loop">Closed loop</button>
         <button type="button" data-s="snake">Open snake</button>
       </div>
+    </div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Level" id="mlvl">
+        <button type="button" data-l="1">Level 1</button>
+        <button type="button" data-l="2">Level 2</button>
+        <button type="button" data-l="3">Level 3</button>
+      </div>
       <div class="fld">Students <span class="num"><button type="button" id="mMinus" aria-label="Fewer students">−</button><output id="msize">21</output><button type="button" id="mPlus" aria-label="More students">+</button></span></div>
       <div class="fld">Set <span class="num"><button type="button" id="mcMinus" aria-label="Previous set">−</button><output id="mcode">1</output><button type="button" id="mcPlus" aria-label="Next set">+</button></span></div>
+      <button type="button" class="btn" id="mPrint">Print cards</button>
     </div>
     <p class="note" id="mNote"></p>
     <div class="deck mdeck" id="mdeck"></div>
     <div class="cols">
       <div class="paper">
         <h2 class="hd">How it runs</h2>
-        <ol class="steps">
-          <li><b>2 min, alone:</b> apply your move to your line. Write the new equation on the back of your card.</li>
-          <li><b>Hunt:</b> find the classmate whose card shows your new line. Stand right behind them with a hand on their shoulder.</li>
-          <li><b>Snake:</b> someone is also looking for <i>your</i> line, so you'll have one person in front and one behind. The whole class ends up in one long snake.</li>
-          <li><b>Check:</b> starting at the head, each person reads their line, their move and their new line. The next person confirms it's theirs.</li>
-        </ol>
+        <ol class="steps" id="mHow"></ol>
         <p class="note" id="mShapeNote"></p>
       </div>
       <div class="paper purple">
         <h2 class="hd">Debrief questions</h2>
-        <ol class="steps">
-          <li>Shifting y = 2x + 1 left 3 gives y = 2x + 7. Why did b go up by 6 and not 3?</li>
-          <li>Which moves changed the slope? Which never did?</li>
-          <li>Did two people ever try to stand behind the same person? What went wrong?</li>
-          <li>Shift a line up 4, or left some amount: can both give the same line? When?</li>
-        </ol>
+        <ol class="steps" id="mDeb"></ol>
+        <p class="note" id="mLvlNote"></p>
       </div>
     </div>
     <div class="keyhead">
@@ -363,7 +363,7 @@ table.tv th{background:var(--note2)}
     </div>
   </section>
 
-  <p class="foot">Printable cards: <a href="find-your-partners-cards.pdf">Find Your Partners (PDF)</a> · <a href="find-your-match-cards.pdf">Find Your Match (PDF)</a></p>
+  <p class="foot">Printable cards (PDF): Find Your Partners · <a href="partners-parallel-perpendicular.pdf">parallel &amp; perpendicular</a> · <a href="partners-parallel.pdf">parallel</a> · <a href="partners-perpendicular.pdf">perpendicular</a> · <a href="partners-transformations.pdf">transformations</a><br>Find Your Match · <a href="match-transformations.pdf">transformations</a> · <a href="match-parallel.pdf">parallel</a> · <a href="match-perpendicular.pdf">perpendicular</a> · <a href="match-parallel-perpendicular.pdf">parallel &amp; perpendicular</a></p>
 </main>
 
 <script>
@@ -396,70 +396,120 @@ function ps(L,k){const s=L.s,x1=s.d*k,y1=L.b+s.n*k;
 const eqHTML=c=>c.form==='si'?si(c):c.form==='std'?std(c,1):c.form==='std2'?std(c,2):ps(c,c.k);
 
 /* ---------- Find Your Partners ---------- */
-const CLASSES=[[1,1,1],[2,1,1],[-2,1,1],[3,1,1],[-3,1,1],[4,1,1],[-4,1,1],[2,3,1],[-2,3,1],[3,4,2],[-3,4,2],[5,1,2],[0,1,3]];
-const LETTERS='ABCDEFGHIJ';
-function makeSet(level,size,code){
-  const rng=mulberry32(hashStr(`p${level}-${size}-${code}`));
-  const g=Math.floor(size/3),fours=size%3;
-  let pool=shuffle(rng,CLASSES.filter(c=>c[2]<=level&&c[2]<3));
-  if(level===3)pool=[CLASSES[12]].concat(pool);
+const CLS=[[1,1,1],[2,1,1],[-2,1,1],[3,1,1],[-3,1,1],[4,1,1],[-4,1,1],[2,3,1],[-2,3,1],[3,4,2],[-3,4,2],[5,1,2],[-5,1,2],[2,5,3],[-2,5,3]];
+const LETTERS='ABCDEFGHIJKLMN';
+const TOPTAG={pp:'PP',par:'PA',perp:'PE',tr:'TR'};
+function classPool(level,rng){return shuffle(rng,CLS.filter(c=>c[2]<=level)).concat(shuffle(rng,CLS.filter(c=>c[2]>level)))}
+function formsFor(level,hv,rng){return level===1?['si','si','si','si']:hv?shuffle(rng,['si','std2','si','std2']):level===2?shuffle(rng,['si','std','ps','si']):shuffle(rng,['std2','ps','std','si'])}
+function psK(rng,s,b){if(s.v||s.n===0)return 1;const ks=shuffle(rng,[1,-1,2,-2]).filter(k=>Math.abs(s.d*k)<=8&&Math.abs(b+s.n*k)<=9);return ks[0]||1}
+function invMove(t,[m,b],k){const r={up:[m,b-k],down:[m,b+k],left:[m,b-m*k],right:[m,b+m*k],rx:[-m,-b],ry:[-m,b],st:[m/2,b/2],sh:[2*m,2*b]}[t];return r}
+function makeSet(topic,level,size,code){
+  const rng=mulberry32(hashStr(`p-${topic}-${level}-${size}-${code}`));
   const groups=[],cards=[];
-  for(let i=0;i<g;i++){
-    const c=pool[i],base=S(c[0],c[1]);
-    const P=rng()<.5?base:perp(base),Q=perp(P);
-    const hv=!!(P.v||P.n===0);
-    const slopes=i<fours?[P,P,Q,Q]:[P,P,Q];
-    const used=new Map();
-    const forms=level===1?['si','si','si','si']:hv?shuffle(rng,['si','std2','si','std2']):level===2?shuffle(rng,['si','std','ps','si']):shuffle(rng,['std2','ps','std','si']);
-    const members=slopes.map((s,j)=>{
-      const key=s.v?'v':s.n+'/'+s.d,u=used.get(key)||[];
-      let b;do{b=ri(rng,13)-6}while(u.includes(b)||(b===0&&(hv||rng()<.6)));
-      u.push(b);used.set(key,u);
-      let k=1;if(forms[j]==='ps'){const ks=shuffle(rng,[1,-1,2,-2]).filter(k=>Math.abs(s.d*k)<=8&&Math.abs(b+s.n*k)<=9);k=ks[0]||1}
-      const card={s,b,form:forms[j],k,group:i,role:j<2?'p':'q'};cards.push(card);return card});
-    groups.push({letter:LETTERS[i],members});
+  if(topic==='tr'){
+    const g=Math.floor(size/3),fours=size%3,targets=[],seen=new Set();
+    while(targets.length<g){const m=[1,2,3,-1,-2,-3,4,-4][ri(rng,level===3?8:6)],b=ri(rng,15)-7,key=m+','+b;if(!seen.has(key)){seen.add(key);targets.push([m,b])}}
+    const types=level===1?['up','down']:level===2?['left','right','up','down']:['rx','ry','st','sh','left','right','up','down'];
+    targets.forEach((t,i)=>{
+      const n=i<fours?4:3,mvs=[],used=new Set();let tries=0;
+      while(mvs.length<(n===4?3:2)&&tries++<500){
+        const ty=types[ri(rng,mvs.length===0&&level>1?(level===2?2:4):types.length)],k=1+ri(rng,5),base=invMove(ty,t,k);
+        if(!okEq(base)||Math.abs(base[1])>12||seen.has(base+'')||used.has(base+''))continue;
+        const chk=MOVES[ty](base,k);if(!chk||chk+''!==t+'')continue;
+        if(mvs.some(x=>x.mv[0]===ty&&mvs.length<2&&types.length>2))continue;
+        used.add(base+'');mvs.push({base,mv:[ty,k]});
+      }
+      const members=mvs.map(x=>({s:S(t[0]),b:t[1],form:'tr',base:{s:S(x.base[0]),b:x.base[1]},mv:x.mv,group:i,role:'p'}));
+      const ef=level===1?'si':level===2?['std','ps','si'][ri(rng,3)]:['std2','ps'][ri(rng,2)];
+      const ec={s:S(t[0]),b:t[1],form:ef,group:i,role:'q'};ec.k=psK(rng,ec.s,ec.b);members.push(ec);
+      cards.push(...members);groups.push({letter:LETTERS[i],members});
+    });
+  }else{
+    const pool=classPool(level,rng),perpT=topic==='perp';
+    const g=perpT?Math.floor(size/2):Math.floor(size/3),extra=perpT?size%2:size%3;
+    for(let i=0;i<g;i++){
+      let P;const hv=level===3&&i===0;
+      if(hv)P=rng()<.5?S(0):VERT;else{const c=pool[i],base=S(c[0],c[1]);P=rng()<.5?base:perp(base)}
+      const Q=perp(P);
+      const slopes=topic==='pp'?(i<extra?[P,P,Q,Q]:[P,P,Q]):topic==='par'?(i<extra?[P,P,P,P]:[P,P,P]):(i<extra?[P,P,Q]:[P,Q]);
+      const forms=formsFor(level,hv,rng),used=new Map();
+      const members=slopes.map((s,j)=>{
+        const key=s.v?'v':s.n+'/'+s.d,u=used.get(key)||[];
+        let b;do{b=ri(rng,13)-6}while(u.includes(b)||(b===0&&(hv||rng()<.6)));
+        u.push(b);used.set(key,u);
+        const role=topic==='par'||s===P?'p':'q';
+        const card={s,b,form:forms[j],k:1,group:i,role};card.k=psK(rng,s,b);return card});
+      cards.push(...members);groups.push({letter:LETTERS[i],members});
+    }
   }
   shuffle(rng,cards).forEach((c,i)=>c.num=i+1);
   groups.forEach(g=>g.members.sort((a,b)=>a.num-b.num));
-  return{level,size,code,groups,cards};
+  return{topic,level,size,code,groups,cards};
 }
 function relation(a,b){const sa=a.s,sb=b.s;
   if(sa.v||sb.v)return sa.v&&sb.v?'par':(sa.v?sb.n===0:sa.n===0)?'perp':null;
   if(sa.n*sb.d===sb.n*sa.d)return 'par';
   if(sa.n*sb.n===-sa.d*sb.d)return 'perp';return null}
-window.PPL={makeSet,relation,eqHTML,si};
+const cardInner=c=>c.form==='tr'?`<span class="eq">${si(c.base)}</span><span class="mvs">${mvText(c.mv)}</span>`:`<span class="eq">${eqHTML(c)}</span>`;
+window.PPL={makeSet,relation,eqHTML,si,cardInner};
 
-const st={tab:'partners',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
-  mLevel:1,mShape:'loop',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
+const st={tab:'partners',pTopic:'pp',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
+  mTopic:'tr',mLevel:1,mShape:'loop',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('lotm')||'{}'));st.key=false;st.mKey=false}catch(e){}
 const save=()=>{try{localStorage.setItem('lotm',JSON.stringify(st))}catch(e){}};
 let SET;
 
-function miniGraph(g){
-  const cols=['var(--blue)','var(--blue)','var(--berry)','var(--berry)'];
-  let p=0,q=0;
-  const lines=g.members.map(c=>{
-    const col=c.role==='p'?'var(--blue)':'var(--berry)';const dash=(c.role==='p'?p++:q++)?'5 4':'';
-    c._col=col;c._dash=!!dash;
-    const a=c.s.v?[c.b,-7,c.b,7]:[-7,-(c.s.n/c.s.d*-7+c.b),7,-(c.s.n/c.s.d*7+c.b)];
-    return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-dasharray="${dash}"/>`}).join('');
+const lineSeg=L=>L.s.v?[L.b,-7,L.b,7]:[-7,-(L.s.n/L.s.d*-7+L.b),7,-(L.s.n/L.s.d*7+L.b)];
+function miniGraph(lines){
+  const ls=lines.map(({L,col,dash})=>{const a=lineSeg(L);return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-dasharray="${dash}"/>`}).join('');
   let grid='';for(let i=-6;i<=6;i++)grid+=`<line x1="${i}" y1="-6.5" x2="${i}" y2="6.5" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/><line x1="-6.5" y1="${i}" x2="6.5" y2="${i}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-  return`<svg viewBox="-6.5 -6.5 13 13" aria-hidden="true">${grid}<line x1="0" y1="-6.5" x2="0" y2="6.5" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><line x1="-6.5" y1="0" x2="6.5" y2="0" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${lines}</svg>`;
+  return`<svg viewBox="-6.5 -6.5 13 13" aria-hidden="true">${grid}<line x1="0" y1="-6.5" x2="0" y2="6.5" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><line x1="-6.5" y1="0" x2="6.5" y2="0" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${ls}</svg>`;
 }
+const DASH=['','6 4','2 4','10 3'];
+const LVLAB={line:['y = mx + b','mixed forms','traps'],tr:['up and down','left and right','reflect and stretch'],mline:['y = mx + b','mixed forms','fractions and traps']};
+const P_TEXT={
+  pp:{how:['<b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn’t already.','<b>Mingle:</b> find <b>every</b> classmate whose line is parallel or perpendicular to yours. That’s your group, 3 people (sometimes 4).','<b>Prove it:</b> the group writes each line in slope-intercept form and shows why each pair is parallel or perpendicular.','<b>Check:</b> open the key below and graph each group on the board.'],
+    note:'Each group of 3 has two parallel lines plus one line perpendicular to both. Groups of 4 make a rectangle: two pairs of parallel lines, perpendicular to each other.',
+    deb:['Slopes 2 and −2 are opposites. Why aren’t those lines perpendicular?','Which card took longest to identify? What made it hard?','If two lines have the same slope <i>and</i> the same y-intercept, what’s going on?','Multiply the two perpendicular slopes in your group. What do you notice?'],
+    lvl:['Level 1: every card in slope-intercept form, with look-alike slopes like 2 and −2 mixed in.','Level 2: slope-intercept, standard and point-slope forms mixed inside every group.','Level 3: scaled standard forms like 4x − 6y = 12, plus a group with a horizontal and a vertical line.']},
+  par:{how:['<b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn’t already.','<b>Mingle:</b> find <b>every</b> classmate whose line is parallel to yours: same slope, different y-intercept. Groups of 3 (sometimes 4).','<b>Prove it:</b> the group writes each line in slope-intercept form and points to the matching slopes.','<b>Check:</b> open the key below and graph each group on the board.'],
+    note:'Every group shares one slope. No two groups share a slope, and no group’s slope is perpendicular to another’s, so each group is unique.',
+    deb:['How can two equations that look different still be parallel?','y = 2x + 3 and 2x − y = 1: how do you know they’re parallel without graphing?','Can two parallel lines have the same y-intercept? What would that mean?','Which card took longest to identify? What made it hard?'],
+    lvl:['Level 1: every card in slope-intercept form, with look-alike slopes like 2, −2 and ½ mixed in.','Level 2: slope-intercept, standard and point-slope forms mixed inside every group.','Level 3: scaled standard forms like 4x − 6y = 12, plus a group of horizontal or vertical lines.']},
+  perp:{how:['<b>2 min, alone:</b> find the slope of the line on your card, then the slope a perpendicular line would need.','<b>Pair up:</b> find the classmate whose line is perpendicular to yours.','<b>Prove it:</b> multiply your two slopes. Perpendicular slopes multiply to −1.','<b>Check:</b> open the key below and graph each pair on the board.'],
+    note:'Students work in pairs. With an odd count, one group has 3: two parallel lines that share the same perpendicular partner.',
+    deb:['Slopes 2 and −2 are opposites. Why aren’t those lines perpendicular?','Multiply your slope by your partner’s. What do you get every time?','What line is perpendicular to a horizontal line?','Which card took longest to identify? What made it hard?'],
+    lvl:['Level 1: every card in slope-intercept form, with traps like 2 and −2 or 2 and ½.','Level 2: slope-intercept, standard and point-slope forms mixed inside every pair.','Level 3: scaled standard forms, plus a pair with a horizontal and a vertical line.']},
+  tr:{how:['<b>2 min, alone:</b> if your card has a move, apply it and write the new equation. If it’s a plain equation, rewrite it as y = mx + b.','<b>Mingle:</b> find <b>everyone</b> whose card names the same line as yours. Groups of 3 (sometimes 4).','<b>Prove it:</b> each person shows how their card becomes the group’s line.','<b>Check:</b> open the key below and graph each group’s line on the board.'],
+    note:'Each group has two “line + move” cards that land on the same line, plus one plain equation card. Groups of 4 get a third move card.',
+    deb:['Shifting a line left 2 changed b by more than 2. Why?','Which moves changed the slope, and which never did?','Two different moves landed on the same line in your group. How is that possible?','Reflecting over the x-axis vs. the y-axis: what changes in the equation each time?'],
+    lvl:['Level 1: shifts up and down, plus plain slope-intercept cards.','Level 2: adds shifts left and right, and equation cards in standard and point-slope form.','Level 3: adds reflections and vertical stretches and shrinks.']}};
 function renderPartners(){
-  SET=makeSet(st.level,st.size,st.code);
-  const tag=`L${st.level}-${String(st.code).padStart(2,'0')}`;
+  const T=st.pTopic;SET=makeSet(T,st.level,st.size,st.code);
+  const tag=`${TOPTAG[T]}${st.level}-${String(st.code).padStart(2,'0')}`,tx=P_TEXT[T],lab=T==='tr'?LVLAB.tr:LVLAB.line;
   $('#size').textContent=st.size;$('#code').textContent=st.code;
-  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===st.level));
-  const g=Math.floor(st.size/3),f=st.size%3;
-  $('#sizeNote').textContent=`Set ${tag}: ${st.size} cards, ${f?`${g-f} groups of 3 and ${f} group${f>1?'s':''} of 4`:`${g} groups of 3`}. Absent students? Lower the count to match, or play a card yourself.`;
-  $('#lvlNote').textContent=st.level===1?'Level 1: every card in slope-intercept form, with look-alike slopes like 2 and −2 mixed in.':st.level===2?'Level 2: slope-intercept, standard and point-slope forms mixed inside every group.':'Level 3: scaled standard forms like 4x − 6y = 12, plus a group with a horizontal and a vertical line.';
-  $('#deck').innerHTML=SET.cards.map(c=>`<div class="card" data-n="${c.num}"><span class="n">${c.num}</span><span class="eq">${eqHTML(c)}</span><span class="code">${tag}</span></div>`).join('');
-  $('#key').innerHTML=SET.groups.map(g=>{const svg=miniGraph(g);
-    return`<div class="paper grp"><h3>Group ${g.letter}: cards ${g.members.map(c=>c.num).join(', ')}</h3>${svg}<ul class="legend">${g.members.map(c=>`<li data-n="${c.num}"><span class="sw${c._dash?' d':''}" style="border-color:${c._col}"></span><b>#${c.num}</b> <span class="eq">${si(c)}</span><span class="slope">m = ${slopeHTML(c.s)}</span></li>`).join('')}</ul></div>`}).join('');
+  setPressed('#ptopic','t',T);
+  document.querySelectorAll('#lvl button').forEach((b,i)=>{b.textContent=`Level ${i+1} · ${lab[i]}`;b.setAttribute('aria-pressed',+b.dataset.l===st.level)});
+  const sizes=SET.groups.map(g=>g.members.length),cnt=n=>sizes.filter(x=>x===n).length;
+  const words=[[2,'pair','pairs'],[3,'group of 3','groups of 3'],[4,'group of 4','groups of 4']].filter(([n])=>cnt(n)).map(([n,a,b])=>`${cnt(n)} ${cnt(n)>1?b:a}`);
+  $('#sizeNote').textContent=`Set ${tag}: ${st.size} cards, ${words.join(' and ')}. Absent students? Lower the count to match, or play a card yourself.`;
+  $('#pHow').innerHTML=tx.how.map(x=>`<li>${x}</li>`).join('');$('#pHowNote').textContent=tx.note;
+  $('#pDeb').innerHTML=tx.deb.map(x=>`<li>${x}</li>`).join('');$('#lvlNote').textContent=tx.lvl[st.level-1];
+  $('#deck').innerHTML=SET.cards.map(c=>`<div class="card${c.form==='tr'?' tc':''}" data-n="${c.num}"><span class="n">${c.num}</span><div>${cardInner(c)}</div><span class="code">${tag}</span></div>`).join('');
+  $('#key').innerHTML=SET.groups.map(g=>{
+    let lines,legend;
+    if(T==='tr'){const L=g.members[0];
+      lines=g.members.filter(c=>c.base).map((c,i)=>({L:c.base,col:'var(--blue)',dash:DASH[i+1]})).concat([{L,col:'var(--berry)',dash:''}]);
+      legend=g.members.map(c=>`<li data-n="${c.num}"><b>#${c.num}</b> <span>${c.base?`<span class="eq">${si(c.base)}</span>, ${mvText(c.mv).toLowerCase()}`:`<span class="eq">${eqHTML(c)}</span>`}</span></li>`).join('')+`<li><span class="sw" style="border-color:var(--berry)"></span><b>Group line</b> <span class="eq">${si(L)}</span></li>`;
+    }else{const cnt={p:0,q:0};
+      lines=g.members.map(c=>{const col=c.role==='p'?'var(--blue)':'var(--berry)',dash=DASH[cnt[c.role]++];c._col=col;c._dash=dash;return{L:c,col,dash}});
+      legend=g.members.map(c=>`<li data-n="${c.num}"><span class="sw${c._dash?' d':''}" style="border-color:${c._col}"></span><b>#${c.num}</b> <span class="eq">${si(c)}</span><span class="slope">m = ${slopeHTML(c.s)}</span></li>`).join('')}
+    return`<div class="paper grp"><h3>${g.members.length===2?'Pair':'Group'} ${g.letter}: cards ${g.members.map(c=>c.num).join(', ')}</h3>${miniGraph(lines)}<ul class="legend">${legend}</ul></div>`}).join('');
   $('#key').hidden=!st.key;$('#keyBtn').textContent=st.key?'Hide answer key':'Show answer key';
   save();
 }
+$('#ptopic').onclick=e=>{const b=e.target.closest('button');if(b){st.pTopic=b.dataset.t;renderPartners()}};
+$('#pPrint').onclick=()=>{try{window.print()}catch(e){}};
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){st.level=+b.dataset.l;renderPartners()}};
 $('#sMinus').onclick=()=>{st.size=Math.max(12,st.size-1);renderPartners()};
 $('#sPlus').onclick=()=>{st.size=Math.min(27,st.size+1);renderPartners()};
@@ -627,33 +677,88 @@ function chainOnce(level,size,loop,rng){
     w.forEach(x=>{if(all.has(x+''))traps++})});
   return{eqs,moves,traps};
 }
-function makeChain(level,size,code,loop){
-  const rng=mulberry32(hashStr(`m${level}-${size}-${code}-${loop}`));
-  let best=null;
-  for(let t=0;t<1500&&!(best&&best.traps===0);t++){const c=chainOnce(level,size,loop,rng);if(c&&(!best||c.traps<best.traps))best=c}
-  const cards=best.eqs.map((e,i)=>({s:S(e[0]),b:e[1],mv:best.moves[i]||null,i}));
-  const nums=shuffle(rng,cards.map((_,i)=>i+1));cards.forEach((c,i)=>c.num=nums[i]);
-  return{cards,loop,level,size,code};
+MTXT.par=p=>`Parallel to my line, through ${pt(p)}`;
+MTXT.perp=p=>`Perpendicular to my line, through ${pt(p)}`;
+const MSL={1:[[1,1],[2,1],[-2,1],[3,1],[-1,1],[1,2],[-1,2],[-3,1]],2:[[1,1],[2,1],[-2,1],[3,1],[-1,1],[1,2],[-1,2],[-3,1],[1,3],[-1,3]],3:[[2,3],[-2,3],[3,2],[-3,2],[3,4],[-3,4],[1,2],[2,1]]};
+const lkey=L=>L.s.v?'v'+L.b:L.s.n+'/'+L.s.d+','+L.b;
+function lineThrough(s,P){if(s.v)return{s,b:P[0]};if(s.n===0)return{s,b:P[1]};const t=P[1]*s.d-s.n*P[0];if(t%s.d)return null;return{s,b:t/s.d}}
+function chainLines(topic,level,size,loop,rng,relax){
+  let s0;const R=relax?8:6,BM=relax?16:12;
+  if(level===3&&!relax&&rng()<.3)s0=rng()<.5?S(0):VERT;else{const pool=relax?[[1,1],[2,1],[-1,1],[-2,1],[3,1],[-3,1]]:MSL[level];const c=pool[ri(rng,pool.length)];s0=S(c[0],c[1])}
+  const e0={s:s0,b:ri(rng,9)-4};if(e0.s.v&&e0.b===0)e0.b=2;
+  const lines=[e0],moves=[],seen=new Set([lkey(e0)]);
+  const parAt=topic==='perp'&&loop&&size%2?Math.floor(size/2):-1;
+  const total=loop?size:size-1;
+  for(let i=0;i<total;i++){
+    const L=lines[i],closing=loop&&i===size-1;
+    let kind=topic==='pp'?(rng()<.5?'par':'perp'):topic==='perp'?(i===parAt?'par':'perp'):'par';
+    if(closing){const r=relation(L,e0);if(!r)return null;if(topic!=='pp'&&r!==kind)return null;kind=r}
+    const s1=kind==='par'?L.s:perp(L.s);
+    let cands=[];
+    if(closing){cands=latt(e0).filter(P=>!onLine(L,P)&&(s1.v||P[0]!==0||latt(e0).length<3))}
+    else for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++){const P=[x,y];if(onLine(L,P)||(!s1.v&&x===0))continue;
+      const N1=lineThrough(s1,P);if(!N1||Math.abs(N1.b)>BM||(N1.s.v&&N1.b===0)||seen.has(lkey(N1)))continue;cands.push(P)}
+    if(!cands.length)return null;
+    const P=cands[ri(rng,cands.length)];
+    moves.push([kind,P]);
+    if(!closing){const N1=lineThrough(s1,P);lines.push(N1);seen.add(lkey(N1))}
+  }
+  return{lines,moves};
 }
-window.PPL.makeChain=makeChain;window.PPL.MOVES=MOVES;window.PPL.MTXT=MTXT;
+function makeChain(level,size,code,loop,topic='tr'){
+  if(topic==='tr'){
+    const rng=mulberry32(hashStr(`m${level}-${size}-${code}-${loop}`));
+    let best=null;
+    for(let t=0;t<1500&&!(best&&best.traps===0);t++){const c=chainOnce(level,size,loop,rng);if(c&&(!best||c.traps<best.traps))best=c}
+    const cards=best.eqs.map((e,i)=>({s:S(e[0]),b:e[1],form:'si',mv:best.moves[i]||null,i}));
+    const nums=shuffle(rng,cards.map((_,i)=>i+1));cards.forEach((c,i)=>c.num=nums[i]);
+    return{cards,loop,level,size,code,topic};
+  }
+  const rng=mulberry32(hashStr(`m-${topic}-${level}-${size}-${code}-${loop}`));
+  let ch=null;for(let t=0;t<400&&!ch;t++)ch=chainLines(topic,level,size,loop,rng,false);
+  for(let t=0;t<400&&!ch;t++)ch=chainLines(topic,level,size,loop,rng,true);
+  const cards=ch.lines.map((L,i)=>{const hv=L.s.v||L.s.n===0;
+    const form=level===1?'si':hv?['si','std2'][ri(rng,2)]:level===2?['si','std','ps'][ri(rng,3)]:['std2','ps','std','si'][ri(rng,4)];
+    const c={s:L.s,b:L.b,form,mv:ch.moves[i]||null,i};c.k=psK(rng,c.s,c.b);return c});
+  const nums=shuffle(rng,cards.map((_,i)=>i+1));cards.forEach((c,i)=>c.num=nums[i]);
+  return{cards,loop,level,size,code,topic};
+}
+window.PPL.makeChain=makeChain;window.PPL.MOVES=MOVES;window.PPL.MTXT=MTXT;window.PPL.lineThrough=lineThrough;window.PPL.onLine=onLine;
 const mvText=m=>m?MTXT[m[0]](m[1]):'';
 window.PPL.mvText=mvText;
+const MATCH_HOW_LINE=['<b>2 min, alone:</b> find the line your card asks for. Parallel means the same slope; perpendicular means the opposite reciprocal. Use the point to find b. Write it on the back of your card.','<b>Hunt:</b> find the classmate whose card shows that line. It may be written in a different form, so compare slopes and y-intercepts. Stand right behind them with a hand on their shoulder.'];
+const M_TEXT={
+  tr:{how:['<b>2 min, alone:</b> apply your move to your line. Write the new equation on the back of your card.','<b>Hunt:</b> find the classmate whose card shows your new line. Stand right behind them with a hand on their shoulder.'],
+    deb:['Shifting y = 2x + 1 left 3 gives y = 2x + 7. Why did b go up by 6 and not 3?','Which moves changed the slope? Which never did?','Did two people ever try to stand behind the same person? What went wrong?','Shift a line up 4, or left some amount: can both give the same line? When?'],
+    lvl:['Level 1: shifts up and down.','Level 2: adds shifts left and right.','Level 3: adds reflections and vertical stretches and shrinks.']},
+  par:{how:MATCH_HOW_LINE,deb:['Every line in the snake had the same slope. So what made each match unique?','Once you knew the slope and the point, how did you find b?','Did two people ever try to stand behind the same person? What went wrong?','How did you recognize your line when it was written in a different form?']},
+  perp:{how:MATCH_HOW_LINE,deb:['Walk along the snake: what happens to the slope at every step?','Why does a perpendicular line need the opposite reciprocal slope?','Did two people ever try to stand behind the same person? What went wrong?','What line is perpendicular to y = 4 and goes through (2, 1)?']},
+  pp:{how:MATCH_HOW_LINE,deb:['Which moves were harder, parallel or perpendicular? Why?','After a parallel move and then a perpendicular move, how does the slope compare to where you started?','Did two people ever try to stand behind the same person? What went wrong?','How did you recognize your line when it was written in a different form?']}};
+const M_LINE_LVL=['Level 1: every line in slope-intercept form, with simple slopes.','Level 2: lines in slope-intercept, standard and point-slope form, so students convert before they compare.','Level 3: fraction slopes, scaled standard forms, and horizontal or vertical lines.'];
+const MTAG={tr:'MTR',par:'MPA',perp:'MPE',pp:'MPP'};
 function renderMatch(){
-  const loop=st.mShape==='loop',C=makeChain(st.mLevel,st.msize,st.mcode,loop),tag=`M${st.mLevel}-${String(st.mcode).padStart(2,'0')}`;
-  setPressed('#mlvl','l',st.mLevel);setPressed('#mshape','s',st.mShape);
+  const T=st.mTopic,loop=st.mShape==='loop',C=makeChain(st.mLevel,st.msize,st.mcode,loop,T),tag=`${MTAG[T]}${st.mLevel}-${String(st.mcode).padStart(2,'0')}`,tx=M_TEXT[T],lab=T==='tr'?LVLAB.tr:LVLAB.mline;
+  setPressed('#mtopic','t',T);setPressed('#mshape','s',st.mShape);
+  document.querySelectorAll('#mlvl button').forEach((b,i)=>{b.textContent=`Level ${i+1} · ${lab[i]}`;b.setAttribute('aria-pressed',+b.dataset.l===st.mLevel)});
   $('#msize').textContent=st.msize;$('#mcode').textContent=st.mcode;
-  $('#mNote').textContent=`Set ${tag}: ${st.msize} cards in one ${loop?'closed loop':'open snake'}. Every card's new line appears on exactly one other card. Absent students? Lower the count to match; the chain rebuilds.`;
+  const odd=T==='perp'&&loop&&st.msize%2?' With an odd number of cards, one move is parallel so the loop can close.':'';
+  $('#mNote').textContent=`Set ${tag}: ${st.msize} cards in one ${loop?'closed loop':'open snake'}. Every card's new line appears on exactly one other card.${odd} Absent students? Lower the count to match; the chain rebuilds.`;
   $('#mShapeNote').textContent=loop?'Closed loop: the last person’s new line is the first person’s line, so the snake bites its own tail and makes a circle. Everyone gives a match and gets one.':'Open snake: the Head card starts. Nobody is looking for the Head, and the Tail has no move. Everyone else gives a match and gets one.';
+  $('#mHow').innerHTML=tx.how.concat(['<b>Snake:</b> someone is also looking for <i>your</i> line, so you’ll have one person in front and one behind. The whole class ends up in one long snake.','<b>Check:</b> starting at the head, each person reads their line, their move and their new line. The next person confirms it’s theirs.']).map(x=>`<li>${x}</li>`).join('');
+  $('#mDeb').innerHTML=tx.deb.map(x=>`<li>${x}</li>`).join('');
+  $('#mLvlNote').textContent=T==='tr'?tx.lvl[st.mLevel-1]:M_LINE_LVL[st.mLevel-1];
   const sorted=C.cards.slice().sort((a,b)=>a.num-b.num);
   $('#mdeck').innerHTML=sorted.map(c=>{const head=!loop&&c.i===0,tail=!loop&&c.i===C.cards.length-1;
-    return`<div class="card mc" data-n="${c.num}"><span class="n">${c.num}</span>${head?'<span class="tag">Head</span>':tail?'<span class="tag">Tail</span>':''}<span class="lab">My line</span><span class="eq">${si(c)}</span><span class="mv">${tail?'You’re the tail. Wait to be found.':mvText(c.mv)}</span><span class="code">${tag}</span></div>`}).join('');
+    return`<div class="card mc" data-n="${c.num}"><span class="n">${c.num}</span>${head?'<span class="tag">Head</span>':tail?'<span class="tag">Tail</span>':''}<span class="lab">My line</span><span class="eq">${eqHTML(c)}</span><span class="mv">${tail?'You’re the tail. Wait to be found.':mvText(c.mv)}</span><span class="code">${tag}</span></div>`}).join('');
   $('#mkey').innerHTML=C.cards.map(c=>`<span class="lk"><b>#${c.num}</b> <span class="eq">${si(c)}</span></span>${c.mv?`<span class="ar">${mvText(c.mv)} →</span>`:''}`).join('')+(loop?`<span class="lk"><b>back to #${C.cards[0].num}</b></span>`:'');
   $('#mkey').hidden=!st.mKey;$('#mkeyBtn').textContent=st.mKey?'Hide the snake':'Show the snake';save();
 }
+$('#mtopic').onclick=e=>{const b=e.target.closest('button');if(b){st.mTopic=b.dataset.t;renderMatch()}};
+$('#mPrint').onclick=()=>{try{window.print()}catch(e){}};
 $('#mlvl').onclick=e=>{const b=e.target.closest('button');if(b){st.mLevel=+b.dataset.l;renderMatch()}};
 $('#mshape').onclick=e=>{const b=e.target.closest('button');if(b){st.mShape=b.dataset.s;renderMatch()}};
 $('#mMinus').onclick=()=>{st.msize=Math.max(8,st.msize-1);renderMatch()};
-$('#mPlus').onclick=()=>{st.msize=Math.min(32,st.msize+1);renderMatch()};
+$('#mPlus').onclick=()=>{st.msize=Math.min(30,st.msize+1);renderMatch()};
 $('#mcMinus').onclick=()=>{st.mcode=Math.max(1,st.mcode-1);renderMatch()};
 $('#mcPlus').onclick=()=>{st.mcode=Math.min(99,st.mcode+1);renderMatch()};
 $('#mkeyBtn').onclick=()=>{st.mKey=!st.mKey;renderMatch()};

@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Classroom activities for lines and transformations: Find Your Partners, Find Your Match and a Human Coordinate Plane.">
+<title>Lines on the Move</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+html{-webkit-text-size-adjust:100%}
+
+/* VOICE everyday classroom tool, projector-first, notebook look
+   IDEA taped sticky notes on graph paper; a painter's-tape floor grid with two ropes
+   PICTURE tab 1: the full deck of equation cards; tab 2: the floor plane with rope lines, holders and slope staircase
+   COLOUR graph-paper cream, plum ink, slate blue rope A, berry rope B, gold point
+   TYPE Luckiest Guy outlined headings + Poppins
+   LAYOUT tab 1 controls row then card wall then key; tab 2 plane left / round panel right, stacked on phone */
+:root{--paper:#F7F1EA;--ink:#3D3648;--muted:#6E6478;--panel:#FFFCF8;--line:#DDD3DB;--ol:#5B5168;--sh:#CFC2DD;--gl:rgba(118,142,178,.16);--gl2:rgba(118,142,178,.07);
+--blue:#4F74A0;--berry:#A23E3E;--gold:#B8862C;--ok:#5F7D4F;--hfill:#B4C29C;--hstroke:#6E7C58;--tape:#7FB0DA;--note:#FFF8D9;--note2:#E9F0FA;--note3:#F6E3E6;--note4:#E6EEDD;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px),linear-gradient(var(--gl2) 1px,transparent 1px),linear-gradient(90deg,var(--gl2) 1px,transparent 1px);background-size:112px 112px,112px 112px,28px 28px,28px 28px}
+.wrap{max-width:1240px;margin:0 auto;padding-block:22px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.kicker{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ok)}
+h1,h2.hd{font-family:"Luckiest Guy",Poppins,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;color:var(--hfill);-webkit-text-stroke:2.6px var(--hstroke);paint-order:stroke fill;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2.hd{font-size:26px;-webkit-text-stroke-width:2px;padding-top:.1em}
+.sub{margin:6px 0 0;color:var(--muted);font-size:16px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:2px solid var(--ol);border-radius:999px;padding:3px;box-shadow:3px 3px 0 var(--sh)}
+.seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.btn{font:inherit;font-size:15px;font-weight:600;padding:9px 18px;min-height:44px;border-radius:999px;cursor:pointer;border:2px solid var(--ol);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--sh)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.tabs{margin-top:18px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
+.fld{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.num{display:inline-flex;align-items:center;border:2px solid var(--ol);border-radius:999px;background:var(--panel);overflow:hidden}
+.num button{font:inherit;font-weight:700;font-size:18px;width:40px;height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.num output{min-width:2.4em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ok)}
+.note{margin:10px 0 0;color:var(--muted);font-size:14px}
+.paper{position:relative;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);padding:18px 20px}
+.paper::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;transform:rotate(-2deg);background:repeating-linear-gradient(90deg,rgba(147,168,127,.75) 0 8px,rgba(198,212,180,.75) 8px 16px)}
+.paper.purple::before{background:repeating-linear-gradient(90deg,rgba(167,146,192,.75) 0 8px,rgba(206,192,224,.75) 8px 16px);transform:rotate(2deg)}
+/* cards */
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 16px;margin-top:26px}
+.card{position:relative;min-height:118px;display:grid;place-items:center;padding:26px 10px 18px;border:2px solid var(--ol);border-radius:6px;background:var(--note);box-shadow:4px 4px 0 var(--sh);text-align:center}
+.card:nth-child(4n+2){background:var(--note2);transform:rotate(1deg)}
+.card:nth-child(4n+3){background:var(--note3);transform:rotate(-.8deg)}
+.card:nth-child(4n){background:var(--note4)}
+.card:nth-child(4n+1){transform:rotate(-1.2deg)}
+.card .n{position:absolute;top:-12px;left:-10px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:14px}
+.card .eq{font-size:clamp(19px,2vw,22px);font-weight:600;line-height:1.3}
+.card .code{position:absolute;bottom:4px;right:8px;font-size:11px;color:var(--muted)}
+.card.hl{outline:4px solid var(--gold);outline-offset:3px}
+.eq,.big{white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.78em;margin:0 .1em}
+.frac>span:last-child{border-top:2px solid currentColor;align-self:stretch;text-align:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:40px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.steps{margin:10px 0 0;padding-left:1.3em}
+ol.steps li{margin:6px 0}
+.keyhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:40px}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 16px;margin-top:22px}
+.grp{padding:14px 16px}
+.grp h3{margin:0;font-size:17px}
+.grp svg{display:block;width:100%;max-width:220px;aspect-ratio:1;margin:8px auto}
+.legend{list-style:none;margin:0;padding:0;font-size:15px}
+.legend li{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.sw{flex:none;width:26px;height:0;border-top:4px solid}
+.sw.d{border-top-style:dashed}
+.slope{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
+/* human plane */
+.hp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+@media(max-width:820px){.hp{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:1;max-height:76vh;width:100%;margin:0 auto;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 14px Poppins,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;border:2px solid currentColor}
+.badge.par{color:var(--blue)}.badge.perp{color:var(--berry)}
+.who{font-weight:700;margin:16px 0 2px}
+.big{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.2;margin:2px 0}
+.big.a{color:var(--blue)}.big.b{color:var(--berry)}
+.say{margin:4px 0 0;font-size:17px}
+.work{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel));border-radius:0 10px 10px 0;font-size:16px}
+.work p{margin:3px 0}
+.dots{display:flex;gap:6px;margin:16px 0 0}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ol)}
+.dots i.on{background:var(--ink)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.crew{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:15px}
+.crew b{white-space:nowrap}
+.hint{color:var(--muted);font-size:14px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.foot a{color:var(--muted);font-weight:600}
+@media(max-width:600px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:18px}.tabs button{border-radius:14px;line-height:1.2;font-size:13px;padding:8px 6px}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.card .eq{font-size:17px}.seg button{padding:8px 12px;font-size:14px}}
+.mdeck{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.card.mc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 10px 20px;min-height:150px}
+.mc .lab{font-size:12px;font-weight:600;color:var(--muted)}
+.mc .mv{margin-top:6px;padding-top:8px;border-top:2px dashed var(--ol);align-self:stretch;font-weight:700;color:var(--berry);font-size:16px;line-height:1.3}
+.mc .tag{position:absolute;top:-12px;right:10px;padding:2px 10px;border-radius:999px;background:var(--gold);color:#fff;font-size:12px;font-weight:700}
+.snake{display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px;margin-top:22px}
+.snake .lk{padding:6px 12px;border:2px solid var(--ol);border-radius:999px;background:var(--note);font-size:15px;white-space:nowrap}
+.snake .ar{font-size:13px;font-weight:700;color:var(--berry);white-space:nowrap}
+.fig.tap svg{cursor:pointer}
+.res{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:2px solid var(--ol);font-size:16px}
+.res.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.res.no{border-color:var(--berry);background:color-mix(in srgb,var(--berry) 10%,var(--panel))}
+.res p{margin:4px 0}
+table.tv{border-collapse:collapse;margin:8px 0 0;font-size:20px;font-variant-numeric:tabular-nums}
+table.tv th,table.tv td{border:2px solid var(--ol);padding:4px 16px;text-align:center}
+table.tv th{background:var(--note2)}
+.tmap{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:2px 12px;margin:8px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
+.tmap .p{color:var(--blue);font-weight:700}.tmap .q{color:var(--berry);font-weight:700}
+@media print{body{background:#fff}header,.tabs,.bar,.cols,.keyhead,.keygrid,.foot,#human{display:none!important}.deck{grid-template-columns:repeat(3,1fr);gap:0}.card{transform:none!important;box-shadow:none;border:1.5px dashed #888;border-radius:0;background:#fff!important;min-height:2.9in;break-inside:avoid}.card .eq{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header>
+    <div>
+      <h1>Lines on the Move</h1>
+      <p class="sub">Lines and transformations, out of the seats.</p>
+    </div>
+    <div class="seg tabs" role="group" aria-label="Activity">
+      <button type="button" data-tab="partners" aria-pressed="true">Find Your Partners</button>
+      <button type="button" data-tab="match" aria-pressed="false">Find Your Match</button>
+      <button type="button" data-tab="human" aria-pressed="false">Human Coordinate Plane</button>
+    </div>
+  </header>
+
+  <section id="partners">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Level" id="lvl">
+        <button type="button" data-l="1">Level 1 · y = mx + b</button>
+        <button type="button" data-l="2">Level 2 · mixed forms</button>
+        <button type="button" data-l="3">Level 3 · traps</button>
+      </div>
+      <div class="fld">Students <span class="num"><button type="button" id="sMinus" aria-label="Fewer students">−</button><output id="size">21</output><button type="button" id="sPlus" aria-label="More students">+</button></span></div>
+      <div class="fld">Set <span class="num"><button type="button" id="cMinus" aria-label="Previous set">−</button><output id="code">1</output><button type="button" id="cPlus" aria-label="Next set">+</button></span></div>
+    </div>
+    <p class="note" id="sizeNote"></p>
+    <div class="deck" id="deck"></div>
+
+    <div class="cols">
+      <div class="paper">
+        <h2 class="hd">How it runs</h2>
+        <ol class="steps">
+          <li><b>2 min, alone:</b> find the slope of the line on your card. Rewrite it as y = mx + b if it isn't already.</li>
+          <li><b>Mingle:</b> find <b>every</b> classmate whose line is parallel or perpendicular to yours. That's your group, 3 people (sometimes 4).</li>
+          <li><b>Prove it:</b> the group writes each line in slope-intercept form and shows why each pair is parallel or perpendicular.</li>
+          <li><b>Check:</b> open the key below and graph each group on the board.</li>
+        </ol>
+        <p class="note">Each group of 3 has two parallel lines plus one line perpendicular to both. Groups of 4 make a rectangle: two pairs of parallel lines, perpendicular to each other.</p>
+      </div>
+      <div class="paper purple">
+        <h2 class="hd">Debrief questions</h2>
+        <ol class="steps">
+          <li>Slopes 2 and −2 are opposites. Why aren't those lines perpendicular?</li>
+          <li>Which card took longest to identify? What made it hard?</li>
+          <li>If two lines have the same slope <i>and</i> the same y-intercept, what's going on?</li>
+          <li>Multiply the two perpendicular slopes in your group. What do you notice?</li>
+        </ol>
+        <p class="note" id="lvlNote"></p>
+      </div>
+    </div>
+
+    <div class="keyhead">
+      <h2 class="hd">Answer key</h2>
+      <button type="button" class="btn primary" id="keyBtn">Show answer key</button>
+    </div>
+    <div class="keygrid" id="key" hidden></div>
+  </section>
+
+  <section id="match" hidden>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Level" id="mlvl">
+        <button type="button" data-l="1">Level 1 · up and down</button>
+        <button type="button" data-l="2">Level 2 · left and right</button>
+        <button type="button" data-l="3">Level 3 · reflect and stretch</button>
+      </div>
+      <div class="seg" role="group" aria-label="Chain shape" id="mshape">
+        <button type="button" data-s="loop">Closed loop</button>
+        <button type="button" data-s="snake">Open snake</button>
+      </div>
+      <div class="fld">Students <span class="num"><button type="button" id="mMinus" aria-label="Fewer students">−</button><output id="msize">21</output><button type="button" id="mPlus" aria-label="More students">+</button></span></div>
+      <div class="fld">Set <span class="num"><button type="button" id="mcMinus" aria-label="Previous set">−</button><output id="mcode">1</output><button type="button" id="mcPlus" aria-label="Next set">+</button></span></div>
+    </div>
+    <p class="note" id="mNote"></p>
+    <div class="deck mdeck" id="mdeck"></div>
+    <div class="cols">
+      <div class="paper">
+        <h2 class="hd">How it runs</h2>
+        <ol class="steps">
+          <li><b>2 min, alone:</b> apply your move to your line. Write the new equation on the back of your card.</li>
+          <li><b>Hunt:</b> find the classmate whose card shows your new line. Stand right behind them with a hand on their shoulder.</li>
+          <li><b>Snake:</b> someone is also looking for <i>your</i> line, so you'll have one person in front and one behind. The whole class ends up in one long snake.</li>
+          <li><b>Check:</b> starting at the head, each person reads their line, their move and their new line. The next person confirms it's theirs.</li>
+        </ol>
+        <p class="note" id="mShapeNote"></p>
+      </div>
+      <div class="paper purple">
+        <h2 class="hd">Debrief questions</h2>
+        <ol class="steps">
+          <li>Shifting y = 2x + 1 left 3 gives y = 2x + 7. Why did b go up by 6 and not 3?</li>
+          <li>Which moves changed the slope? Which never did?</li>
+          <li>Did two people ever try to stand behind the same person? What went wrong?</li>
+          <li>Shift a line up 4, or left some amount: can both give the same line? When?</li>
+        </ol>
+      </div>
+    </div>
+    <div class="keyhead">
+      <h2 class="hd">The snake (answer key)</h2>
+      <button type="button" class="btn primary" id="mkeyBtn">Show the snake</button>
+    </div>
+    <div class="snake paper" id="mkey" hidden></div>
+  </section>
+
+  <section id="human" hidden>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Floor activity" id="floor">
+        <button type="button" data-f="build">Build &amp; check</button>
+        <button type="button" data-f="pp">Parallel &amp; perpendicular</button>
+        <button type="button" data-f="trans">Transformations</button>
+      </div>
+      <div class="fld">Students <span class="num"><button type="button" id="hMinus" aria-label="Fewer students">−</button><output id="hsize">21</output><button type="button" id="hPlus" aria-label="More students">+</button></span></div>
+    </div>
+
+    <div id="fBuild" hidden>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Line level" id="blvl">
+          <button type="button" data-l="1">Through the origin</button>
+          <button type="button" data-l="2">y = mx + b</button>
+          <button type="button" data-l="3">Fraction slopes</button>
+        </div>
+        <div class="seg" role="group" aria-label="Clue type" id="bfmt">
+          <button type="button" data-f="mix">Mixed clues</button>
+          <button type="button" data-f="eq">Equation</button>
+          <button type="button" data-f="table">Table</button>
+          <button type="button" data-f="words">Words</button>
+          <button type="button" data-f="free">Free build</button>
+        </div>
+      </div>
+      <div class="hp">
+        <div class="fig tap"><svg id="buildSvg" role="img" aria-label="Tap grid points where students are standing"></svg></div>
+        <div>
+          <div class="paper">
+            <div class="rhead"><h2 class="hd" id="bTitle">Line 1</h2><span class="badge par">Build &amp; check</span></div>
+            <div id="bPrompt"></div>
+            <p class="hint" id="bTap"></p>
+            <div id="bResult"></div>
+            <div class="nav">
+              <button type="button" class="btn primary" id="bCheck">Check the line</button>
+              <button type="button" class="btn" id="bClear">Clear points</button>
+              <button type="button" class="btn" id="bNew">New line ▶</button>
+            </div>
+          </div>
+          <div class="paper purple" style="margin-top:28px">
+            <h2 class="hd">Floor crew</h2>
+            <div class="crew" id="bcrew"></div>
+            <p class="note">The rope holders build the line. The slope walker proves it by stepping the rise and run. Seats vote thumbs up or down before you check.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fTrans" hidden>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Transformation type" id="ttype">
+          <button type="button" data-t="tr">Translations</button>
+          <button type="button" data-t="rf">Reflections</button>
+          <button type="button" data-t="rot">Rotations</button>
+          <button type="button" data-t="dil">Dilations</button>
+          <button type="button" data-t="mix">Mixed</button>
+          <button type="button" data-t="two">Two-step</button>
+        </div>
+        <div class="seg" role="group" aria-label="Shape" id="tshape">
+          <button type="button" data-k="3">Triangle</button>
+          <button type="button" data-k="4">Quadrilateral</button>
+        </div>
+      </div>
+      <div class="hp">
+        <div class="fig"><svg id="transSvg" role="img" aria-label="Shape and its image on the coordinate plane"></svg></div>
+        <div>
+          <div class="paper">
+            <div class="rhead"><h2 class="hd" id="tTitle">Round 1</h2><span class="badge perp" id="tBadge"></span></div>
+            <div id="tBody"></div>
+            <div class="dots" id="tDots"></div>
+            <div class="nav">
+              <button type="button" class="btn" id="tBack">◀ Back</button>
+              <button type="button" class="btn primary" id="tNext">Next step ▶</button>
+              <button type="button" class="btn" id="tNew">New round</button>
+            </div>
+            <p class="hint">Arrow keys step through on a clicker or keyboard.</p>
+          </div>
+          <div class="paper purple" style="margin-top:28px">
+            <h2 class="hd">Floor crew this round</h2>
+            <div class="crew" id="tcrew"></div>
+            <p class="note">Each vertex student holds a letter card. Stretch yarn between vertices to make the shape. Everyone in a seat writes the new coordinates before the reveal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fPP">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Round type" id="mode">
+        <button type="button" data-m="mix">Mixed</button>
+        <button type="button" data-m="par">Parallel only</button>
+        <button type="button" data-m="perp">Perpendicular only</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="hv"> Include horizontal and vertical lines</label>
+    </div>
+    <div class="hp">
+      <div class="fig" id="plane"><svg id="planeSvg" role="img" aria-label="Coordinate plane for this round"></svg></div>
+      <div>
+        <div class="paper">
+          <div class="rhead"><h2 class="hd" id="rTitle">Round 1</h2><span class="badge" id="rBadge"></span></div>
+          <div id="rBody"></div>
+          <div class="dots" id="rDots"></div>
+          <div class="nav">
+            <button type="button" class="btn" id="back">◀ Back</button>
+            <button type="button" class="btn primary" id="next">Next step ▶</button>
+            <button type="button" class="btn" id="newRound">New round</button>
+          </div>
+          <p class="hint">Arrow keys step through on a clicker or keyboard.</p>
+        </div>
+        <div class="paper purple" style="margin-top:28px">
+          <h2 class="hd">Floor crew this round</h2>
+          <div class="crew" id="crew"></div>
+          <p class="note">Numbers are roster numbers; the crew rotates 6 at a time so everyone gets on the floor. Everyone in a seat writes Crew B's equation on a whiteboard before the reveal.</p>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="cols">
+      <div class="paper">
+        <h2 class="hd">Floor setup</h2>
+        <ol class="steps">
+          <li>Tape an x-axis and y-axis with painter's tape, crossing in an open space.</li>
+          <li>Mark tick marks from −5 to 5 on each axis, one floor tile (about 1 ft) apart. Label them with index cards.</li>
+          <li>Two ropes or yarn strands about 15 ft long, in different colors: blue for Crew A, red for Crew B.</li>
+          <li>Mini whiteboards for everyone in a seat.</li>
+          <li>For transformations: letter cards A, B, C, D and A′, B′, C′, D′, plus yarn to outline the shape.</li>
+        </ol>
+      </div>
+      <div class="paper purple">
+        <h2 class="hd">How a round runs</h2>
+        <ol class="steps" id="howRun"></ol>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Printable cards: <a href="find-your-partners-cards.pdf">Find Your Partners (PDF)</a> · <a href="find-your-match-cards.pdf">Find Your Match (PDF)</a></p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MINUS='−';
+const N=v=>v<0?MINUS+(-v):String(v);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const S=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const VERT={v:1};
+const perp=s=>s.v?S(0):s.n===0?VERT:S(-s.d,s.n);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const ri=(r,n)=>Math.floor(r()*n);
+const shuffle=(r,a)=>{for(let i=a.length-1;i>0;i--){const j=ri(r,i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fr=(n,d)=>d===1?N(n):`${n<0?MINUS:''}<span class="frac"><span>${Math.abs(n)}</span><span>${d}</span></span>`;
+const slopeHTML=s=>s.v?'undefined':fr(s.n,s.d);
+const cx=(n,d,v)=>d===1&&n===1?v:d===1&&n===-1?MINUS+v:fr(n,d)+v;
+const tail=b=>b===0?'':` ${b<0?MINUS:'+'} ${Math.abs(b)}`;
+function si(L){const s=L.s;if(s.v)return`x = ${N(L.b)}`;if(s.n===0)return`y = ${N(L.b)}`;return`y = ${cx(s.n,s.d,'x')}${tail(L.b)}`}
+function std(L,k){const s=L.s;
+  if(s.v)return`${k===1?'':k}x = ${N(k*L.b)}`;
+  if(s.n===0)return`${k===1?'':k}y = ${N(k*L.b)}`;
+  let A=s.n,B=-s.d,C=-s.d*L.b;if(A<0){A=-A;B=-B;C=-C}A*=k;B*=k;C*=k;
+  return`${A===1?'':A}x ${B<0?MINUS:'+'} ${Math.abs(B)===1?'':Math.abs(B)}y = ${N(C)}`}
+function ps(L,k){const s=L.s,x1=s.d*k,y1=L.b+s.n*k;
+  const left=y1===0?'y':`y ${y1<0?'+':MINUS} ${Math.abs(y1)}`;
+  const m=s.d===1&&s.n===1?'':s.d===1&&s.n===-1?MINUS:fr(s.n,s.d);
+  return`${left} = ${m}(x ${x1<0?'+':MINUS} ${Math.abs(x1)})`}
+const eqHTML=c=>c.form==='si'?si(c):c.form==='std'?std(c,1):c.form==='std2'?std(c,2):ps(c,c.k);
+
+/* ---------- Find Your Partners ---------- */
+const CLASSES=[[1,1,1],[2,1,1],[-2,1,1],[3,1,1],[-3,1,1],[4,1,1],[-4,1,1],[2,3,1],[-2,3,1],[3,4,2],[-3,4,2],[5,1,2],[0,1,3]];
+const LETTERS='ABCDEFGHIJ';
+function makeSet(level,size,code){
+  const rng=mulberry32(hashStr(`p${level}-${size}-${code}`));
+  const g=Math.floor(size/3),fours=size%3;
+  let pool=shuffle(rng,CLASSES.filter(c=>c[2]<=level&&c[2]<3));
+  if(level===3)pool=[CLASSES[12]].concat(pool);
+  const groups=[],cards=[];
+  for(let i=0;i<g;i++){
+    const c=pool[i],base=S(c[0],c[1]);
+    const P=rng()<.5?base:perp(base),Q=perp(P);
+    const hv=!!(P.v||P.n===0);
+    const slopes=i<fours?[P,P,Q,Q]:[P,P,Q];
+    const used=new Map();
+    const forms=level===1?['si','si','si','si']:hv?shuffle(rng,['si','std2','si','std2']):level===2?shuffle(rng,['si','std','ps','si']):shuffle(rng,['std2','ps','std','si']);
+    const members=slopes.map((s,j)=>{
+      const key=s.v?'v':s.n+'/'+s.d,u=used.get(key)||[];
+      let b;do{b=ri(rng,13)-6}while(u.includes(b)||(b===0&&(hv||rng()<.6)));
+      u.push(b);used.set(key,u);
+      let k=1;if(forms[j]==='ps'){const ks=shuffle(rng,[1,-1,2,-2]).filter(k=>Math.abs(s.d*k)<=8&&Math.abs(b+s.n*k)<=9);k=ks[0]||1}
+      const card={s,b,form:forms[j],k,group:i,role:j<2?'p':'q'};cards.push(card);return card});
+    groups.push({letter:LETTERS[i],members});
+  }
+  shuffle(rng,cards).forEach((c,i)=>c.num=i+1);
+  groups.forEach(g=>g.members.sort((a,b)=>a.num-b.num));
+  return{level,size,code,groups,cards};
+}
+function relation(a,b){const sa=a.s,sb=b.s;
+  if(sa.v||sb.v)return sa.v&&sb.v?'par':(sa.v?sb.n===0:sa.n===0)?'perp':null;
+  if(sa.n*sb.d===sb.n*sa.d)return 'par';
+  if(sa.n*sb.n===-sa.d*sb.d)return 'perp';return null}
+window.PPL={makeSet,relation,eqHTML,si};
+
+const st={tab:'partners',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
+  mLevel:1,mShape:'loop',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('lotm')||'{}'));st.key=false;st.mKey=false}catch(e){}
+const save=()=>{try{localStorage.setItem('lotm',JSON.stringify(st))}catch(e){}};
+let SET;
+
+function miniGraph(g){
+  const cols=['var(--blue)','var(--blue)','var(--berry)','var(--berry)'];
+  let p=0,q=0;
+  const lines=g.members.map(c=>{
+    const col=c.role==='p'?'var(--blue)':'var(--berry)';const dash=(c.role==='p'?p++:q++)?'5 4':'';
+    c._col=col;c._dash=!!dash;
+    const a=c.s.v?[c.b,-7,c.b,7]:[-7,-(c.s.n/c.s.d*-7+c.b),7,-(c.s.n/c.s.d*7+c.b)];
+    return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-dasharray="${dash}"/>`}).join('');
+  let grid='';for(let i=-6;i<=6;i++)grid+=`<line x1="${i}" y1="-6.5" x2="${i}" y2="6.5" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/><line x1="-6.5" y1="${i}" x2="6.5" y2="${i}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  return`<svg viewBox="-6.5 -6.5 13 13" aria-hidden="true">${grid}<line x1="0" y1="-6.5" x2="0" y2="6.5" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><line x1="-6.5" y1="0" x2="6.5" y2="0" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${lines}</svg>`;
+}
+function renderPartners(){
+  SET=makeSet(st.level,st.size,st.code);
+  const tag=`L${st.level}-${String(st.code).padStart(2,'0')}`;
+  $('#size').textContent=st.size;$('#code').textContent=st.code;
+  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===st.level));
+  const g=Math.floor(st.size/3),f=st.size%3;
+  $('#sizeNote').textContent=`Set ${tag}: ${st.size} cards, ${f?`${g-f} groups of 3 and ${f} group${f>1?'s':''} of 4`:`${g} groups of 3`}. Absent students? Lower the count to match, or play a card yourself.`;
+  $('#lvlNote').textContent=st.level===1?'Level 1: every card in slope-intercept form, with look-alike slopes like 2 and −2 mixed in.':st.level===2?'Level 2: slope-intercept, standard and point-slope forms mixed inside every group.':'Level 3: scaled standard forms like 4x − 6y = 12, plus a group with a horizontal and a vertical line.';
+  $('#deck').innerHTML=SET.cards.map(c=>`<div class="card" data-n="${c.num}"><span class="n">${c.num}</span><span class="eq">${eqHTML(c)}</span><span class="code">${tag}</span></div>`).join('');
+  $('#key').innerHTML=SET.groups.map(g=>{const svg=miniGraph(g);
+    return`<div class="paper grp"><h3>Group ${g.letter}: cards ${g.members.map(c=>c.num).join(', ')}</h3>${svg}<ul class="legend">${g.members.map(c=>`<li data-n="${c.num}"><span class="sw${c._dash?' d':''}" style="border-color:${c._col}"></span><b>#${c.num}</b> <span class="eq">${si(c)}</span><span class="slope">m = ${slopeHTML(c.s)}</span></li>`).join('')}</ul></div>`}).join('');
+  $('#key').hidden=!st.key;$('#keyBtn').textContent=st.key?'Hide answer key':'Show answer key';
+  save();
+}
+$('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){st.level=+b.dataset.l;renderPartners()}};
+$('#sMinus').onclick=()=>{st.size=Math.max(12,st.size-1);renderPartners()};
+$('#sPlus').onclick=()=>{st.size=Math.min(27,st.size+1);renderPartners()};
+$('#cMinus').onclick=()=>{st.code=Math.max(1,st.code-1);renderPartners()};
+$('#cPlus').onclick=()=>{st.code=Math.min(99,st.code+1);renderPartners()};
+$('#keyBtn').onclick=()=>{st.key=!st.key;renderPartners()};
+$('#key').addEventListener('mouseover',e=>{const li=e.target.closest('li[data-n]');document.querySelectorAll('.card.hl').forEach(c=>c.classList.remove('hl'));if(li)$(`.card[data-n="${li.dataset.n}"]`)?.classList.add('hl')});
+
+/* ---------- Human Coordinate Plane ---------- */
+const RS=[[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2],[3,1],[-3,1],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]];
+const LIM=5;
+const onLine=(L,[x,y])=>L.s.v?x===L.b:y*L.s.d===L.s.n*x+L.b*L.s.d;
+function latt(L){const o=[];for(let x=-LIM;x<=LIM;x++)for(let y=-LIM;y<=LIM;y++)if(onLine(L,[x,y]))o.push([x,y]);return o}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function farPair(pts){let best=[pts[0],pts[1]],d=0;for(const a of pts)for(const b of pts){const e=dist(a,b);if(e>d){d=e;best=[a,b]}}return best}
+function makeRound(r){
+  const rng=mulberry32(hashStr(`h-${r}-${st.mode}-${st.hv}`));
+  for(let t=0;t<800;t++){
+    const kind=st.mode==='mix'?(rng()<.5?'par':'perp'):st.mode;
+    const s0=st.hv&&rng()<.25?(rng()<.5?S(0):VERT):S(...RS[ri(rng,RS.length)]);
+    const s1=kind==='par'?s0:perp(s0);
+    const base={s:s0,b:ri(rng,9)-4};
+    if(base.s.v&&base.b===0)continue;
+    const lb=latt(base);if(lb.length<2)continue;
+    const P=[ri(rng,9)-4,ri(rng,9)-4];
+    if(onLine(base,P))continue;
+    let b1;
+    if(s1.v)b1=P[0];else if(s1.n===0)b1=P[1];else{if(P[0]===0||(P[1]*s1.d-s1.n*P[0])%s1.d!==0)continue;b1=(P[1]*s1.d-s1.n*P[0])/s1.d}
+    if(Math.abs(b1)>6)continue;
+    const ans={s:s1,b:b1};
+    const la=latt(ans);if(la.length<2)continue;
+    const bs=farPair(lb);if(dist(bs[0],bs[1])<3)continue;
+    const far=la.reduce((m,p)=>dist(p,P)>dist(m,P)?p:m,P);if(dist(far,P)<2.5)continue;
+    let stair=null;
+    if(!s1.v&&s1.n!==0){const sg=Math.sign(far[0]-P[0])||1;stair=[sg*s1.d,sg*s1.n]}
+    return{kind,base,P,ans,bs,as:[P,far],stair};
+  }
+}
+let R;
+const STEPS=4;
+function workHTML(){
+  const{base,ans,P,kind}=R,s0=base.s,s1=ans.s;
+  const pt=`(${N(P[0])}, ${N(P[1])})`;
+  if(s0.v||s0.n===0){
+    const what=s0.v?'vertical':'horizontal',other=s1.v?'vertical':'horizontal';
+    return`<p>Crew A's line is ${what}. A ${kind==='par'?'parallel':'perpendicular'} line is ${other}.</p><p>A ${other} line through ${pt} is <b>${si(ans)}</b>.</p>`}
+  if(s1.v||s1.n===0)return'';
+  const rule=kind==='par'?`Parallel lines have the same slope: m = ${slopeHTML(s1)}.`:`Perpendicular slope is the opposite reciprocal of ${slopeHTML(s0)}: m = ${slopeHTML(s1)}.`;
+  return`<p>${rule}</p><p>Through ${pt}: <span class="eq">${N(P[1])} = ${slopeHTML(s1)}(${N(P[0])}) + b</span>, so b = ${N(ans.b)}.</p><p><b class="eq">${si(ans)}</b></p>`;
+}
+function renderRound(){
+  R=makeRound(st.round);
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+  $('#hv').checked=st.hv;$('#hsize').textContent=st.hsize;
+  $('#rTitle').textContent=`Round ${st.round}`;
+  const b=$('#rBadge');b.className='badge '+R.kind;b.textContent=R.kind==='par'?'Parallel':'Perpendicular';
+  const pt=`(${N(R.P[0])}, ${N(R.P[1])})`,rel=R.kind==='par'?'parallel':'perpendicular';
+  const sp=a=>a.map(p=>`(${N(p[0])}, ${N(p[1])})`).join(' and ');
+  let h=`<p class="who">Crew A, build:</p><p class="big a">${si(R.base)}</p>`;
+  if(st.step===0)h+=`<p class="say">Find two whole-number points on this line and stand on them with the blue rope.</p>`;
+  if(st.step>=1)h+=`<p class="say">Check: Crew A stands on ${sp(R.bs)}. Slope walker, show the rise and run between them.</p>`;
+  if(st.step>=2)h+=`<p class="who">Crew B, build the line ${rel} to Crew A's, through P ${pt}.</p>`;
+  if(st.step===2)h+=`<p class="say">Seats: write Crew B's equation on your whiteboard.</p>`;
+  if(st.step>=3)h+=`<p class="big b">${si(R.ans)}</p><p class="say">Crew B stands on ${sp(R.as)}.</p><div class="work">${workHTML()}</div>`;
+  $('#rBody').innerHTML=h;
+  $('#rDots').innerHTML=Array.from({length:STEPS},(_,i)=>`<i class="${i<=st.step?'on':''}"></i>`).join('');
+  $('#back').disabled=st.step===0&&st.round===1;
+  $('#next').textContent=st.step<STEPS-1?['Show Crew A’s line ▶','Give the challenge ▶','Reveal Crew B ▶'][st.step]:'Next round ▶';
+  const n=st.hsize,s=(st.round-1)*6;const r=i=>((s+i)%n)+1;
+  $('#crew').innerHTML=[['Crew A rope',`#${r(0)} and #${r(1)}`],['Point person',`#${r(2)}`],['Crew B rope',`#${r(3)} and #${r(4)}`],['Slope walker',`#${r(5)}`]].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
+  drawPlane();save();
+}
+const planeSvg=$('#planeSvg');
+function drawPlane(){
+  if(!R)return;
+  const W=planeSvg.clientWidth,H=planeSvg.clientHeight;if(!W)return;
+  const pad=30,u=(Math.min(W,H)-2*pad)/12,ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=6.4;
+  let o=`<defs><clipPath id="clip"><rect x="${X(-E)}" y="${Y(E)}" width="${2*E*u}" height="${2*E*u}"/></clipPath></defs>`;
+  for(let i=-6;i<=6;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
+  const tw=Math.max(8,u*.32);
+  o+=`<g opacity=".75"><rect x="${X(-LIM-.3)}" y="${oy-tw/2}" width="${(2*LIM+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(LIM+.3)}" width="${tw}" height="${(2*LIM+.6)*u}" fill="var(--tape)"/></g>`;
+  for(let i=-LIM;i<=LIM;i++){if(!i||(u<26&&i%2))continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
+  const full=(L,col)=>{const a=L.s.v?[X(L.b),Y(-E),X(L.b),Y(E)]:[X(-E),Y(L.s.n/L.s.d*-E+L.b),X(E),Y(L.s.n/L.s.d*E+L.b)];return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="2.5" stroke-dasharray="7 6" clip-path="url(#clip)"/>`};
+  const rope=(p,q,col)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="${Math.max(5,u*.16)}" stroke-linecap="round"/>`;
+  const spot=(p,col,lab)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(10,u*.32)}" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">${lab}</text>`;
+  if(st.step>=1)o+=full(R.base,'var(--blue)')+rope(R.bs[0],R.bs[1],'var(--blue)');
+  if(st.step>=3){o+=full(R.ans,'var(--berry)')+rope(R.as[0],R.as[1],'var(--berry)');
+    if(R.stair){const[p,q]=[R.P,[R.P[0]+R.stair[0],R.P[1]]],z=[q[0],R.P[1]+R.stair[1]];
+      o+=`<path d="M${X(p[0])} ${Y(p[1])}H${X(q[0])}V${Y(z[1])}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/><text x="${(X(p[0])+X(q[0]))/2}" y="${Y(p[1])+(R.stair[1]>0?22:-12)}" text-anchor="middle">run ${N(R.stair[0])}</text><text x="${X(q[0])+(R.stair[0]>0?10:-10)}" y="${(Y(p[1])+Y(z[1]))/2+5}" text-anchor="${R.stair[0]>0?'start':'end'}">rise ${N(R.stair[1])}</text>`}
+    o+=spot(R.as[1],'var(--berry)','B')}
+  if(st.step>=1)o+=spot(R.bs[0],'var(--blue)','A')+spot(R.bs[1],'var(--blue)','A');
+  if(st.step>=2){const p=R.P,r=Math.max(12,u*.36);o+=`<rect x="${X(p[0])-r}" y="${Y(p[1])-r}" width="${2*r}" height="${2*r}" rx="5" fill="var(--gold)" stroke="var(--panel)" stroke-width="3" transform="rotate(45 ${X(p[0])} ${Y(p[1])})"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">P</text><text x="${X(p[0])+(R.stair&&R.stair[0]>0&&st.step>=3?-(r+8):r+8)}" y="${Y(p[1])-r}" text-anchor="${R.stair&&R.stair[0]>0&&st.step>=3?'end':'start'}">(${N(p[0])}, ${N(p[1])})</text>`}
+  planeSvg.innerHTML=o;
+}
+const planeRO=new ResizeObserver(drawPlane);planeRO.observe(planeSvg);
+function step(d){
+  st.step+=d;
+  if(st.step>=STEPS){st.round++;st.step=0}
+  if(st.step<0){if(st.round>1){st.round--;st.step=STEPS-1}else st.step=0}
+  renderRound();
+}
+$('#next').onclick=()=>step(1);$('#back').onclick=()=>step(-1);
+$('#newRound').onclick=()=>{st.round++;st.step=0;renderRound()};
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(b){st.mode=b.dataset.m;st.step=0;renderRound()}};
+$('#hv').onchange=e=>{st.hv=e.target.checked;st.step=0;renderRound()};
+$('#hMinus').onclick=()=>{st.hsize=Math.max(8,st.hsize-1);renderRound()};
+$('#hPlus').onclick=()=>{st.hsize=Math.min(40,st.hsize+1);renderRound()};
+document.addEventListener('keydown',e=>{if(st.tab!=='human'||st.floor==='build'||e.target.matches('input'))return;const f=st.floor==='trans'?tStep:step;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();f(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();f(-1)}});
+const pt=p=>`(${N(p[0])}, ${N(p[1])})`;
+const setPressed=(sel,attr,val)=>document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr])===String(val)));
+const roster=(start,k)=>Array.from({length:k},(_,i)=>((start+i)%st.hsize)+1);
+
+/* ---------- shared plane drawing ---------- */
+function kit(svg){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+  const pad=30,u=(Math.min(W,H)-2*pad)/12,ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=6.4,id=svg.id;
+  let o=`<defs><clipPath id="${id}c"><rect x="${X(-E)}" y="${Y(E)}" width="${2*E*u}" height="${2*E*u}"/></clipPath><marker id="${id}m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--gold)"/></marker></defs>`;
+  for(let i=-6;i<=6;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
+  const tw=Math.max(8,u*.32);
+  o+=`<g opacity=".75"><rect x="${X(-LIM-.3)}" y="${oy-tw/2}" width="${(2*LIM+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(LIM+.3)}" width="${tw}" height="${(2*LIM+.6)*u}" fill="var(--tape)"/></g>`;
+  for(let i=-LIM;i<=LIM;i++){if(!i||(u<26&&i%2))continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
+  const K={W,H,u,ox,oy,X,Y,E,o,clip:`url(#${id}c)`,arrow:`url(#${id}m)`};
+  K.line=(m,c,vx,col,dash='7 6',w=2.5)=>{const a=vx!=null?[X(vx),Y(-E),X(vx),Y(E)]:[X(-E),Y(m*-E+c),X(E),Y(m*E+c)];return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" clip-path="${K.clip}"/>`};
+  K.rope=(p,q,col)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="${Math.max(5,u*.16)}" stroke-linecap="round"/>`;
+  K.spot=(p,col,lab)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(11,u*.32)}" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">${lab}</text>`;
+  return K;
+}
+
+/* ---------- Find Your Match ---------- */
+const MOVES={
+  up:(e,k)=>[e[0],e[1]+k],down:(e,k)=>[e[0],e[1]-k],left:(e,k)=>[e[0],e[1]+e[0]*k],right:(e,k)=>[e[0],e[1]-e[0]*k],
+  rx:e=>[-e[0],-e[1]],ry:e=>[-e[0],e[1]],st:e=>[2*e[0],2*e[1]],sh:e=>e[0]%2||e[1]%2?null:[e[0]/2,e[1]/2]};
+const MTXT={up:k=>`Shift up ${k}`,down:k=>`Shift down ${k}`,left:k=>`Shift left ${k}`,right:k=>`Shift right ${k}`,rx:()=>'Reflect over the x-axis',ry:()=>'Reflect over the y-axis',st:()=>'Stretch vertically by a factor of 2',sh:()=>'Shrink vertically by a factor of ½'};
+const okEq=e=>e&&e[0]!==0&&Math.abs(e[0])<=6&&Math.abs(e[1])<=20&&Number.isInteger(e[0])&&Number.isInteger(e[1]);
+function moveList(level,rng){
+  const L=[];const ks=[1,2,3,4,5,6];
+  for(const k of ks){L.push(['up',k],['down',k]);if(level>=2)L.push(['left',k],['right',k],['left',k],['right',k])}
+  if(level>=3)for(let i=0;i<5;i++)L.push(['rx'],['ry'],['st'],['sh']);
+  return shuffle(rng,L);
+}
+function chainOnce(level,size,loop,rng){
+  const m0=[1,2,3,-1,-2,-3][ri(rng,6)],e0=[m0,ri(rng,13)-6];
+  const eqs=[e0],moves=[],seen=new Set([e0+'']);
+  for(let i=1;i<size;i++){
+    const e=eqs[i-1];let done=false;
+    for(const[t,k]of moveList(level,rng)){const r=MOVES[t](e,k);if(okEq(r)&&!seen.has(r+'')){eqs.push(r);moves.push([t,k]);seen.add(r+'');done=true;break}}
+    if(!done)return null;
+  }
+  if(loop){
+    const last=eqs[size-1],opts=[];
+    for(const t of Object.keys(MOVES)){if(level<2&&(t==='left'||t==='right'))continue;if(level<3&&'rx ry st sh'.includes(t))continue;
+      for(let k=1;k<=8;k++){const r=MOVES[t](last,k);if(r&&r+''===e0+'')opts.push([t,k]);if(!['up','down','left','right'].includes(t))break}}
+    if(!opts.length)return null;moves.push(opts[ri(rng,opts.length)]);
+  }
+  const types=moves.map(m=>m[0]);
+  if(level>=2&&types.filter(t=>t==='left'||t==='right').length<size/3)return null;
+  if(level>=3&&types.filter(t=>'rx ry st sh'.includes(t)).length<3)return null;
+  // count misconception collisions (wrong direction, or adding k straight to b)
+  let traps=0;const all=new Set(eqs.map(e=>e+''));
+  moves.forEach(([t,k],i)=>{const e=eqs[i],w=[];
+    if(t==='up')w.push([e[0],e[1]-k]);if(t==='down')w.push([e[0],e[1]+k]);
+    if(t==='left')w.push([e[0],e[1]-e[0]*k],[e[0],e[1]+k],[e[0],e[1]-k]);if(t==='right')w.push([e[0],e[1]+e[0]*k],[e[0],e[1]-k],[e[0],e[1]+k]);
+    if(t==='rx')w.push([-e[0],e[1]]);if(t==='ry')w.push([-e[0],-e[1]]);
+    w.forEach(x=>{if(all.has(x+''))traps++})});
+  return{eqs,moves,traps};
+}
+function makeChain(level,size,code,loop){
+  const rng=mulberry32(hashStr(`m${level}-${size}-${code}-${loop}`));
+  let best=null;
+  for(let t=0;t<1500&&!(best&&best.traps===0);t++){const c=chainOnce(level,size,loop,rng);if(c&&(!best||c.traps<best.traps))best=c}
+  const cards=best.eqs.map((e,i)=>({s:S(e[0]),b:e[1],mv:best.moves[i]||null,i}));
+  const nums=shuffle(rng,cards.map((_,i)=>i+1));cards.forEach((c,i)=>c.num=nums[i]);
+  return{cards,loop,level,size,code};
+}
+window.PPL.makeChain=makeChain;window.PPL.MOVES=MOVES;window.PPL.MTXT=MTXT;
+const mvText=m=>m?MTXT[m[0]](m[1]):'';
+window.PPL.mvText=mvText;
+function renderMatch(){
+  const loop=st.mShape==='loop',C=makeChain(st.mLevel,st.msize,st.mcode,loop),tag=`M${st.mLevel}-${String(st.mcode).padStart(2,'0')}`;
+  setPressed('#mlvl','l',st.mLevel);setPressed('#mshape','s',st.mShape);
+  $('#msize').textContent=st.msize;$('#mcode').textContent=st.mcode;
+  $('#mNote').textContent=`Set ${tag}: ${st.msize} cards in one ${loop?'closed loop':'open snake'}. Every card's new line appears on exactly one other card. Absent students? Lower the count to match; the chain rebuilds.`;
+  $('#mShapeNote').textContent=loop?'Closed loop: the last person’s new line is the first person’s line, so the snake bites its own tail and makes a circle. Everyone gives a match and gets one.':'Open snake: the Head card starts. Nobody is looking for the Head, and the Tail has no move. Everyone else gives a match and gets one.';
+  const sorted=C.cards.slice().sort((a,b)=>a.num-b.num);
+  $('#mdeck').innerHTML=sorted.map(c=>{const head=!loop&&c.i===0,tail=!loop&&c.i===C.cards.length-1;
+    return`<div class="card mc" data-n="${c.num}"><span class="n">${c.num}</span>${head?'<span class="tag">Head</span>':tail?'<span class="tag">Tail</span>':''}<span class="lab">My line</span><span class="eq">${si(c)}</span><span class="mv">${tail?'You’re the tail. Wait to be found.':mvText(c.mv)}</span><span class="code">${tag}</span></div>`}).join('');
+  $('#mkey').innerHTML=C.cards.map(c=>`<span class="lk"><b>#${c.num}</b> <span class="eq">${si(c)}</span></span>${c.mv?`<span class="ar">${mvText(c.mv)} →</span>`:''}`).join('')+(loop?`<span class="lk"><b>back to #${C.cards[0].num}</b></span>`:'');
+  $('#mkey').hidden=!st.mKey;$('#mkeyBtn').textContent=st.mKey?'Hide the snake':'Show the snake';save();
+}
+$('#mlvl').onclick=e=>{const b=e.target.closest('button');if(b){st.mLevel=+b.dataset.l;renderMatch()}};
+$('#mshape').onclick=e=>{const b=e.target.closest('button');if(b){st.mShape=b.dataset.s;renderMatch()}};
+$('#mMinus').onclick=()=>{st.msize=Math.max(8,st.msize-1);renderMatch()};
+$('#mPlus').onclick=()=>{st.msize=Math.min(32,st.msize+1);renderMatch()};
+$('#mcMinus').onclick=()=>{st.mcode=Math.max(1,st.mcode-1);renderMatch()};
+$('#mcPlus').onclick=()=>{st.mcode=Math.min(99,st.mcode+1);renderMatch()};
+$('#mkeyBtn').onclick=()=>{st.mKey=!st.mKey;renderMatch()};
+
+/* ---------- Build & check ---------- */
+const BS={1:[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1]],2:[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1]],3:[[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]]};
+let T=null,bpts=[],bchk=false,bshow=false;
+function makeTarget(){
+  const rng=mulberry32(hashStr(`b-${st.bN}-${st.bLevel}-${st.bFmt}`));
+  for(;;){
+    let L;const r=rng();
+    if(st.bLevel===1&&r<.15)L={s:S(0),b:(ri(rng,4)+1)*(rng()<.5?-1:1)};
+    else if(st.bLevel===1&&r<.3)L={s:VERT,b:(ri(rng,4)+1)*(rng()<.5?-1:1)};
+    else{const c=BS[st.bLevel][ri(rng,BS[st.bLevel].length)];L={s:S(c[0],c[1]),b:st.bLevel===1?0:ri(rng,7)-3};if(st.bLevel===2&&L.b===0)continue}
+    const pts=latt(L);if(pts.length<3)continue;
+    const fmt=st.bFmt==='mix'?['eq','table','words'][ri(rng,3)]:st.bFmt;
+    let tbl=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const mid=Math.max(0,Math.min(tbl.length-3,Math.floor((tbl.length-3)/2)+ri(rng,2)));tbl=tbl.slice(mid,mid+3);
+    return{...L,fmt,tbl};
+  }
+}
+function wordsHTML(L){const s=L.s;
+  if(s.v)return`A straight up-and-down line. It crosses the x-axis at ${N(L.b)}.`;
+  if(s.n===0)return`A flat, level line. It crosses the y-axis at ${N(L.b)}.`;
+  const start=L.b===0?'Start at the origin (0, 0).':`Start where the line crosses the y-axis, at ${N(L.b)}.`;
+  return`${start} Then for every ${s.d===1?'1 step':s.d+' steps'} to the right, go ${s.n>0?'up':'down'} ${Math.abs(s.n)}.`}
+function built(p,q){if(p[0]===q[0])return{v:1,x:p[0]};const s=S(q[1]-p[1],q[0]-p[0]),c=S(p[1]*s.d-s.n*p[0],s.d);return{s,c}}
+function builtHTML(B){if(B.v)return`x = ${N(B.x)}`;const s=B.s,c=B.c;const t=c.n===0?'':` ${c.n<0?MINUS:'+'} ${fr(Math.abs(c.n),c.d)}`;
+  if(s.n===0)return`y = ${fr(c.n,c.d)}`;return`y = ${cx(s.n,s.d,'x')}${t}`}
+function feedback(B){
+  const s=T.s,mHTML=slopeHTML(s);
+  if(s.v)return B.v?`Right direction, but it's in the wrong place. It should cross the x-axis at ${N(T.b)}.`:`This line should go straight up and down, crossing the x-axis at ${N(T.b)}.`;
+  if(B.v)return`That rope is straight up and down. The target line ${s.n===0?'is flat':`has slope ${mHTML}`}.`;
+  const bs=B.s;
+  if(bs.n===s.n&&bs.d===s.d)return`The slope is right: same steepness and direction. But the line is shifted. Slide it so it crosses the y-axis at ${N(T.b)}.`;
+  if(B.c.d===1&&B.c.n===T.b)return`It crosses the y-axis in the right spot. Now fix the slope: rise over run should be ${mHTML}, but yours is ${slopeHTML(bs)}.`;
+  if(bs.n===-s.n&&bs.d===s.d&&s.n!==0)return`The steepness is right, but it tilts the wrong way. Should it go uphill or downhill from left to right?`;
+  return`Not yet. Start at the y-intercept (0, ${N(T.b)}), then step out the slope ${mHTML}.`;
+}
+function renderBuild(){
+  setPressed('#blvl','l',st.bLevel);setPressed('#bfmt','f',st.bFmt);
+  if(!T)T=makeTarget();
+  $('#bTitle').textContent=`Line ${st.bN}`;
+  let h;
+  if(st.bFmt==='free')h=`<p class="who">Free build</p><p class="say">Rope holders: make any straight line you like, standing on whole-number points. Seats: predict its equation on your whiteboards.</p>`;
+  else if(T.fmt==='eq')h=`<p class="who">Build this line:</p><p class="big a">${si(T)}</p>`;
+  else if(T.fmt==='table')h=`<p class="who">Build the line through these points:</p><div class="scroll"><table class="tv"><tr><th>x</th>${T.tbl.map(p=>`<td>${N(p[0])}</td>`).join('')}</tr><tr><th>y</th>${T.tbl.map(p=>`<td>${N(p[1])}</td>`).join('')}</tr></table></div>`;
+  else h=`<p class="who">Build this line:</p><p class="say" style="font-size:20px">${wordsHTML(T)}</p>`;
+  $('#bPrompt').innerHTML=h;
+  $('#bTap').textContent=bpts.length<2?`Tap the grid where each rope holder is standing (${2-bpts.length} more).`:'Both rope holders placed. Tap a point again to move it.';
+  $('#bCheck').disabled=bpts.length<2;
+  let r='';
+  if(bchk&&bpts.length===2){
+    const B=built(bpts[0],bpts[1]);
+    if(st.bFmt==='free'){
+      const slope=B.v?'undefined (straight up and down)':slopeHTML(B.s);
+      r=`<div class="res ok"><p>You built <b class="eq">${builtHTML(B)}</b></p><p>Slope = rise ÷ run = ${slope}${B.v?'':`, y-intercept = ${fr(B.c.n,B.c.d)}`}.</p></div>`;
+    }else if(onLine(T,bpts[0])&&onLine(T,bpts[1]))r=`<div class="res ok"><p><b>✓ That's the line!</b> <span class="eq">${si(T)}</span></p><p>Slope walker: show the rise and run between the two rope holders.</p></div>`;
+    else r=`<div class="res no"><p>You built <b class="eq">${builtHTML(B)}</b></p><p>${feedback(B)}</p></div><div class="nav"><button type="button" class="btn" id="bShow">${bshow?'Hide':'Show'} the target line</button></div>`;
+  }
+  $('#bResult').innerHTML=r;
+  const sh=$('#bShow');if(sh)sh.onclick=()=>{bshow=!bshow;renderBuild()};
+  const c=roster((st.bN-1)*3,3);
+  $('#bcrew').innerHTML=`<b>Rope holders</b><span>#${c[0]} and #${c[1]}</span><b>Slope walker</b><span>#${c[2]}</span>`;
+  drawBuild();save();
+}
+const buildSvg=$('#buildSvg');
+function drawBuild(){
+  const K=kit(buildSvg);if(!K||!T)return;let o=K.o;const{X,Y,u}=K;
+  for(let x=-LIM;x<=LIM;x++)for(let y=-LIM;y<=LIM;y++)o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(3,u*.08)}" fill="var(--muted)" opacity=".35"/>`;
+  const good=bchk&&st.bFmt!=='free'&&bpts.length===2&&onLine(T,bpts[0])&&onLine(T,bpts[1]);
+  if(st.bFmt!=='free'&&(bshow||good))o+=T.s.v?K.line(0,0,T.b,'var(--ok)','',3):K.line(T.s.n/T.s.d,T.b,null,'var(--ok)','',3);
+  if(bpts.length===2){
+    const[p,q]=bpts.slice().sort((a,b)=>a[0]-b[0]),B=built(p,q),col=good||st.bFmt==='free'?'var(--blue)':bchk?'var(--berry)':'var(--blue)';
+    if(bchk)o+=B.v?K.line(0,0,B.x,col):K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col);
+    o+=K.rope(p,q,col);
+    if(bchk&&!B.v&&p[1]!==q[1]){const dx=q[0]-p[0],dy=q[1]-p[1];
+      o+=`<path d="M${X(p[0])} ${Y(p[1])}H${X(q[0])}V${Y(q[1])}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/><text x="${(X(p[0])+X(q[0]))/2}" y="${Y(p[1])+(dy>0?22:-12)}" text-anchor="middle">run ${dx}</text><text x="${X(q[0])+10}" y="${(Y(p[1])+Y(q[1]))/2+5}">rise ${N(dy)}</text>`}
+    o+=K.spot(p,col,'1')+K.spot(q,col,'2');
+  }else bpts.forEach((p,i)=>o+=K.spot(p,'var(--blue)',String(i+1)));
+  buildSvg.innerHTML=o;
+}
+buildSvg.addEventListener('click',e=>{
+  const K=kit(buildSvg);if(!K)return;const r=buildSvg.getBoundingClientRect();
+  const x=Math.round((e.clientX-r.left-K.ox)/K.u),y=Math.round((K.oy-(e.clientY-r.top))/K.u);
+  if(Math.abs(x)>LIM||Math.abs(y)>LIM)return;
+  const i=bpts.findIndex(p=>p[0]===x&&p[1]===y);
+  if(i>=0)bpts.splice(i,1);else{bpts.push([x,y]);if(bpts.length>2)bpts.shift()}
+  bchk=false;bshow=false;renderBuild();
+});
+$('#bCheck').onclick=()=>{if(bpts.length===2&&!(bpts[0][0]===bpts[1][0]&&bpts[0][1]===bpts[1][1])){bchk=true;renderBuild()}};
+$('#bClear').onclick=()=>{bpts=[];bchk=false;bshow=false;renderBuild()};
+const newLine=()=>{T=null;bpts=[];bchk=false;bshow=false;renderBuild()};
+$('#bNew').onclick=()=>{st.bN++;newLine()};
+$('#blvl').onclick=e=>{const b=e.target.closest('button');if(b){st.bLevel=+b.dataset.l;newLine()}};
+$('#bfmt').onclick=e=>{const b=e.target.closest('button');if(b){st.bFmt=b.dataset.f;newLine()}};
+const bRO=new ResizeObserver(drawBuild);bRO.observe(buildSvg);
+
+/* ---------- Transformations ---------- */
+const tx=(v,a)=>a>0?`${v} + ${a}`:a<0?`${v} ${MINUS} ${-a}`:v;
+const TF={
+  rx:{f:([x,y])=>[x,-y],txt:'Reflect over the x-axis',rule:`(x, y) → (x, ${MINUS}y)`,g:'rf'},
+  ry:{f:([x,y])=>[-x,y],txt:'Reflect over the y-axis',rule:`(x, y) → (${MINUS}x, y)`,g:'rf'},
+  ryx:{f:([x,y])=>[y,x],txt:'Reflect over the line y = x',rule:'(x, y) → (y, x)',g:'rf'},
+  r90:{f:([x,y])=>[-y,x],txt:'Rotate 90° counterclockwise about the origin',rule:`(x, y) → (${MINUS}y, x)`,g:'rot'},
+  r270:{f:([x,y])=>[y,-x],txt:'Rotate 90° clockwise about the origin',rule:`(x, y) → (y, ${MINUS}x)`,g:'rot'},
+  r180:{f:([x,y])=>[-x,-y],txt:'Rotate 180° about the origin',rule:`(x, y) → (${MINUS}x, ${MINUS}y)`,g:'rot'},
+  d2:{f:([x,y])=>[2*x,2*y],txt:'Dilate by a scale factor of 2, centered at the origin',rule:'(x, y) → (2x, 2y)',g:'dil'},
+  dh:{f:([x,y])=>[x/2,y/2],txt:'Dilate by a scale factor of ½, centered at the origin',rule:'(x, y) → (½x, ½y)',g:'dil'}};
+function trans(rng){let a,b;do{a=ri(rng,9)-4;b=ri(rng,9)-4}while(Math.abs(a)+Math.abs(b)<2);
+  const parts=[a?`${Math.abs(a)} ${a>0?'right':'left'}`:'',b?`${Math.abs(b)} ${b>0?'up':'down'}`:''].filter(Boolean).join(' and ');
+  return{f:([x,y])=>[x+a,y+b],txt:`Slide ${parts}`,rule:`(x, y) → (${tx('x',a)}, ${tx('y',b)})`,g:'tr',a,b}}
+const area2=P=>Math.abs(P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0));
+function hull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  return lo.slice(0,-1).concat(up.slice(0,-1))}
+function makeTrans(){
+  const rng=mulberry32(hashStr(`t-${st.tRound}-${st.tType}-${st.tShape}`)),k=st.tShape;
+  const pools={tr:['tr'],rf:['rx','ry','ryx'],rot:['r90','r270','r180'],dil:['d2','dh'],mix:['tr','tr','rx','ry','ryx','r90','r270','r180','d2','dh']};
+  for(let t=0;t<5000;t++){
+    let kinds;
+    if(st.tType==='two'){const p=['tr','rx','ry','r90','r270','r180'];do{kinds=[p[ri(rng,6)],p[ri(rng,6)]]}while(kinds[0]===kinds[1])}
+    else{const p=pools[st.tType];kinds=[p[ri(rng,p.length)]]}
+    const steps=kinds.map(n=>n==='tr'?trans(rng):TF[n]);
+    const vals=kinds.includes('dh')?[-4,-2,0,2,4]:kinds.includes('d2')?[-2,-1,0,1,2]:[-4,-3,-2,-1,0,1,2,3,4];
+    const P=[];while(P.length<k){const p=[vals[ri(rng,vals.length)],vals[ri(rng,vals.length)]];if(!P.some(q=>q+''===p+''))P.push(p)}
+    const shape=k===4?hull(P):P;if(shape.length!==k)continue;
+    if(area2(shape)<(kinds.includes('d2')?4:k===4?10:6))continue;
+    let cur=shape,ok=true;const stages=[shape];
+    for(const s of steps){cur=cur.map(s.f);if(cur.some(p=>Math.abs(p[0])>LIM||Math.abs(p[1])>LIM))ok=false;stages.push(cur)}
+    if(!ok)continue;
+    const key=a=>a.map(p=>p+'').sort().join('|');if(key(cur)===key(shape))continue;
+    if(cur.filter((p,i)=>shape.some(q=>q+''===p+'')).length>1)continue;
+    return{shape,steps,stages,image:cur};
+  }
+}
+let TR=null;const TSTEPS=3,LET='ABCD';
+function renderTrans(){
+  setPressed('#ttype','t',st.tType);setPressed('#tshape','k',st.tShape);
+  TR=makeTrans();
+  $('#tTitle').textContent=`Round ${st.tRound}`;
+  const g=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',rot:'Rotation',dil:'Dilation'}[TR.steps[0].g];
+  $('#tBadge').textContent=g;
+  const L=TR.shape.map((p,i)=>`<b>${LET[i]}</b> ${pt(p)}`).join('&emsp; ');
+  let h=`<p class="who">Vertex crew, stand on:</p><p class="say" style="font-size:20px">${L}</p>`;
+  if(st.tStep===0)h+=`<p class="say">Stretch yarn around the vertices. Seats: what kind of ${st.tShape===3?'triangle':'quadrilateral'} is it?</p>`;
+  if(st.tStep>=1){h+=`<p class="who">The move:</p>`+TR.steps.map((s,i)=>`<p class="big b" style="font-size:clamp(22px,2.4vw,28px);white-space:normal">${TR.steps.length>1?`${i+1}. `:''}${s.txt}</p>`).join('');
+    if(st.tStep===1)h+=`<p class="say">Vertex crew: walk to your new spots. Seats: write the coordinates of ${LET.slice(0,st.tShape).split('').map(c=>c+'′').join(', ')}.</p>`}
+  if(st.tStep>=2){
+    h+=`<div class="tmap">${TR.shape.map((p,i)=>`<span class="p">${LET[i]} ${pt(p)}</span><span>→</span><span class="q">${LET[i]}′ ${pt(TR.image[i])}</span>`).join('')}</div>`;
+    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p></div>`}
+  $('#tBody').innerHTML=h;
+  $('#tDots').innerHTML=Array.from({length:TSTEPS},(_,i)=>`<i class="${i<=st.tStep?'on':''}"></i>`).join('');
+  $('#tBack').disabled=st.tStep===0&&st.tRound===1;
+  $('#tNext').textContent=['Give the move ▶','Reveal the image ▶','Next round ▶'][st.tStep];
+  const c=roster((st.tRound-1)*(st.tShape+1),st.tShape+1);
+  $('#tcrew').innerHTML=TR.shape.map((_,i)=>`<b>Vertex ${LET[i]}</b><span>#${c[i]}</span>`).join('')+`<b>Rule checker</b><span>#${c[st.tShape]}</span>`;
+  drawTrans();save();
+}
+const transSvg=$('#transSvg');
+function drawTrans(){
+  const K=kit(transSvg);if(!K||!TR)return;let o=K.o;const{X,Y,u}=K;
+  const poly=(P,col,op,dash='')=>`<polygon points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="3" stroke-dasharray="${dash}" stroke-linejoin="round"/>`;
+  const labels=(P,col,pr)=>{const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
+    return P.map((p,i)=>{let dx=p[0]-cx,dy=p[1]-cy;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+      return`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(6,u*.17)}" fill="${col}" stroke="var(--panel)" stroke-width="2"/><text x="${X(p[0])+dx*22}" y="${Y(p[1])-dy*22+5}" text-anchor="middle" style="fill:${col};font-weight:700">${LET[i]}${pr}</text>`}).join('')};
+  if(st.tStep>=2){
+    TR.steps.forEach((s,i)=>{
+      if(s.g==='rf'){const m=TR.steps[i]===TF.rx?[-E(),0,E(),0]:TR.steps[i]===TF.ry?[0,-E(),0,E()]:[-E(),-E(),E(),E()];
+        o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}
+      if(s.g==='rot'||s.g==='dil'){o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--gold)"/>`;
+        const A=TR.stages[i],B=TR.stages[i+1];(s.g==='rot'?[0]:A.map((_,j)=>j)).forEach(j=>{o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(A[j][0])}" y2="${Y(A[j][1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="4 5"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(B[j][0])}" y2="${Y(B[j][1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="4 5"/>`})}
+    });
+    if(TR.steps.length>1)o+=poly(TR.stages[1],'var(--gold)',.08,'6 5');
+  }
+  o+=poly(TR.shape,'var(--blue)',.16);
+  if(st.tStep>=2){
+    o+=poly(TR.image,'var(--berry)',.16);
+    TR.steps.forEach((s,i)=>{if(s.g==='tr')TR.stages[i].forEach((p,j)=>{const q=TR.stages[i+1][j],len=Math.hypot(q[0]-p[0],q[1]-p[1])*u,sh=Math.min(.25,14/len);
+      const a=[p[0]+(q[0]-p[0])*sh,p[1]+(q[1]-p[1])*sh],b=[q[0]-(q[0]-p[0])*sh,q[1]-(q[1]-p[1])*sh];
+      o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="${K.arrow}"/>`})});
+    o+=labels(TR.image,'var(--berry)','′');
+  }
+  o+=labels(TR.shape,'var(--blue)','');
+  transSvg.innerHTML=o;
+}
+const E=()=>6.4;
+function tStep(d){st.tStep+=d;if(st.tStep>=TSTEPS){st.tRound++;st.tStep=0}if(st.tStep<0){if(st.tRound>1){st.tRound--;st.tStep=TSTEPS-1}else st.tStep=0}renderTrans()}
+$('#tNext').onclick=()=>tStep(1);$('#tBack').onclick=()=>tStep(-1);$('#tNew').onclick=()=>{st.tRound++;st.tStep=0;renderTrans()};
+$('#ttype').onclick=e=>{const b=e.target.closest('button');if(b){st.tType=b.dataset.t;st.tStep=0;renderTrans()}};
+$('#tshape').onclick=e=>{const b=e.target.closest('button');if(b){st.tShape=+b.dataset.k;st.tStep=0;renderTrans()}};
+const tRO=new ResizeObserver(drawTrans);tRO.observe(transSvg);
+
+/* ---------- floor modes ---------- */
+const HOW={
+  build:['<b>Clue:</b> project the clue. The rope holders decide where to stand; seats can coach.','<b>Build:</b> two rope holders stand on whole-number points and stretch the rope tight.','<b>Vote:</b> seats show thumbs up or down: is it the line?','<b>Check:</b> tap the two spots on the grid and press Check. The page names the line they built and says what to fix.'],
+  pp:['<b>Build:</b> Crew A finds two whole-number points on their line and stretches the rope between them.','<b>Check:</b> reveal Crew A’s line. The slope walker steps rise and run to prove the slope.','<b>Challenge:</b> the point person stands on P. Crew B builds the parallel or perpendicular line through P while seats write its equation.','<b>Reveal:</b> show Crew B’s line, the slope staircase and the equation.'],
+  trans:['<b>Build:</b> the vertex crew stands on the vertices and stretches yarn to outline the shape.','<b>Move:</b> project the move. The crew walks to the image spots while seats write the new coordinates.','<b>Reveal:</b> compare where they’re standing to the image, the coordinate table and the rule.','<b>Ask:</b> did the shape change size? Did it flip? Which way do the letters go around now?']};
+function showFloor(f){st.floor=['build','pp','trans'].includes(f)?f:'build';setPressed('#floor','f',st.floor);
+  $('#fBuild').hidden=st.floor!=='build';$('#fPP').hidden=st.floor!=='pp';$('#fTrans').hidden=st.floor!=='trans';
+  $('#howRun').innerHTML=HOW[st.floor].map(x=>`<li>${x}</li>`).join('');
+  requestAnimationFrame(()=>{drawPlane();drawBuild();drawTrans()});save()}
+$('#floor').onclick=e=>{const b=e.target.closest('button');if(b)showFloor(b.dataset.f)};
+$('#hMinus').onclick=()=>{st.hsize=Math.max(8,st.hsize-1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
+$('#hPlus').onclick=()=>{st.hsize=Math.min(40,st.hsize+1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
+
+/* ---------- tabs ---------- */
+const TABS=['partners','match','human'];
+function showTab(t){st.tab=TABS.includes(t)?t:'partners';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===st.tab));
+  TABS.forEach(x=>$('#'+x).hidden=st.tab!==x);
+  if(location.hash.slice(1)!==st.tab)history.replaceState(null,'','#'+st.tab);
+  if(st.tab==='human')requestAnimationFrame(()=>{drawPlane();drawBuild();drawTrans()});save()}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+renderPartners();renderMatch();renderRound();renderBuild();renderTrans();showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
+}
+</script>
+
+</body>
+</html>

@@ -22,6 +22,7 @@ html{-webkit-text-size-adjust:100%}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}}
 :root[data-theme=dark]{--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background-color:var(--paper);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;
 background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px),linear-gradient(var(--gl2) 1px,transparent 1px),linear-gradient(90deg,var(--gl2) 1px,transparent 1px);background-size:112px 112px,112px 112px,28px 28px,28px 28px}
 .wrap{max-width:1240px;margin:0 auto;padding-block:22px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -492,7 +493,7 @@ function renderPartners(){
   document.querySelectorAll('#lvl button').forEach((b,i)=>{b.textContent=`Level ${i+1} · ${lab[i]}`;b.setAttribute('aria-pressed',+b.dataset.l===st.level)});
   const sizes=SET.groups.map(g=>g.members.length),cnt=n=>sizes.filter(x=>x===n).length;
   const words=[[2,'pair','pairs'],[3,'group of 3','groups of 3'],[4,'group of 4','groups of 4']].filter(([n])=>cnt(n)).map(([n,a,b])=>`${cnt(n)} ${cnt(n)>1?b:a}`);
-  $('#sizeNote').textContent=`Set ${tag}: ${st.size} cards, ${words.join(' and ')}. Absent students? Lower the count to match, or play a card yourself.`;
+  $('#sizeNote').textContent=`Set ${tag}: ${st.size} cards, ${words.join(' and ')}. Each Set number is a different deck with its own answer key, so every class period can get different cards; the code in each card\u2019s corner (${tag}) tells you which key to use. Absent students? Lower the count to match, or play a card yourself.`;
   $('#pHow').innerHTML=tx.how.map(x=>`<li>${x}</li>`).join('');$('#pHowNote').textContent=tx.note;
   $('#pDeb').innerHTML=tx.deb.map(x=>`<li>${x}</li>`).join('');$('#lvlNote').textContent=tx.lvl[st.level-1];
   $('#deck').innerHTML=SET.cards.map(c=>`<div class="card${c.form==='tr'?' tc':''}" data-n="${c.num}"><span class="n">${c.num}</span><div>${cardInner(c)}</div><span class="code">${tag}</span></div>`).join('');
@@ -509,13 +510,13 @@ function renderPartners(){
   save();
 }
 $('#ptopic').onclick=e=>{const b=e.target.closest('button');if(b){st.pTopic=b.dataset.t;renderPartners()}};
-$('#pPrint').onclick=()=>{try{window.print()}catch(e){}};
+$('#pPrint').onclick=()=>doPrint('partners');
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(b){st.level=+b.dataset.l;renderPartners()}};
 $('#sMinus').onclick=()=>{st.size=Math.max(12,st.size-1);renderPartners()};
 $('#sPlus').onclick=()=>{st.size=Math.min(27,st.size+1);renderPartners()};
 $('#cMinus').onclick=()=>{st.code=Math.max(1,st.code-1);renderPartners()};
 $('#cPlus').onclick=()=>{st.code=Math.min(99,st.code+1);renderPartners()};
-$('#keyBtn').onclick=()=>{st.key=!st.key;renderPartners()};
+$('#keyBtn').onclick=()=>{st.key=!st.key;renderPartners();if(st.key)$('#key').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#key').addEventListener('mouseover',e=>{const li=e.target.closest('li[data-n]');document.querySelectorAll('.card.hl').forEach(c=>c.classList.remove('hl'));if(li)$(`.card[data-n="${li.dataset.n}"]`)?.classList.add('hl')});
 
 /* ---------- Human Coordinate Plane ---------- */
@@ -742,7 +743,7 @@ function renderMatch(){
   document.querySelectorAll('#mlvl button').forEach((b,i)=>{b.textContent=`Level ${i+1} · ${lab[i]}`;b.setAttribute('aria-pressed',+b.dataset.l===st.mLevel)});
   $('#msize').textContent=st.msize;$('#mcode').textContent=st.mcode;
   const odd=T==='perp'&&loop&&st.msize%2?' With an odd number of cards, one move is parallel so the loop can close.':'';
-  $('#mNote').textContent=`Set ${tag}: ${st.msize} cards in one ${loop?'closed loop':'open snake'}. Every card's new line appears on exactly one other card.${odd} Absent students? Lower the count to match; the chain rebuilds.`;
+  $('#mNote').textContent=`Set ${tag}: ${st.msize} cards in one ${loop?'closed loop':'open snake'}. Every card's new line appears on exactly one other card.${odd} Each Set number is a different deck with its own snake, so every class period can get different cards; the code in each card\u2019s corner (${tag}) tells you which key to use. Absent students? Lower the count to match; the chain rebuilds.`;
   $('#mShapeNote').textContent=loop?'Closed loop: the last person’s new line is the first person’s line, so the snake bites its own tail and makes a circle. Everyone gives a match and gets one.':'Open snake: the Head card starts. Nobody is looking for the Head, and the Tail has no move. Everyone else gives a match and gets one.';
   $('#mHow').innerHTML=tx.how.concat(['<b>Snake:</b> someone is also looking for <i>your</i> line, so you’ll have one person in front and one behind. The whole class ends up in one long snake.','<b>Check:</b> starting at the head, each person reads their line, their move and their new line. The next person confirms it’s theirs.']).map(x=>`<li>${x}</li>`).join('');
   $('#mDeb').innerHTML=tx.deb.map(x=>`<li>${x}</li>`).join('');
@@ -754,14 +755,14 @@ function renderMatch(){
   $('#mkey').hidden=!st.mKey;$('#mkeyBtn').textContent=st.mKey?'Hide the snake':'Show the snake';save();
 }
 $('#mtopic').onclick=e=>{const b=e.target.closest('button');if(b){st.mTopic=b.dataset.t;renderMatch()}};
-$('#mPrint').onclick=()=>{try{window.print()}catch(e){}};
+$('#mPrint').onclick=()=>doPrint('match');
 $('#mlvl').onclick=e=>{const b=e.target.closest('button');if(b){st.mLevel=+b.dataset.l;renderMatch()}};
 $('#mshape').onclick=e=>{const b=e.target.closest('button');if(b){st.mShape=b.dataset.s;renderMatch()}};
 $('#mMinus').onclick=()=>{st.msize=Math.max(8,st.msize-1);renderMatch()};
 $('#mPlus').onclick=()=>{st.msize=Math.min(30,st.msize+1);renderMatch()};
 $('#mcMinus').onclick=()=>{st.mcode=Math.max(1,st.mcode-1);renderMatch()};
 $('#mcPlus').onclick=()=>{st.mcode=Math.min(99,st.mcode+1);renderMatch()};
-$('#mkeyBtn').onclick=()=>{st.mKey=!st.mKey;renderMatch()};
+$('#mkeyBtn').onclick=()=>{st.mKey=!st.mKey;renderMatch();if(st.mKey)$('#mkey').scrollIntoView({behavior:'smooth',block:'start'})};
 
 /* ---------- Build & check ---------- */
 const BS={1:[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1]],2:[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1]],3:[[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]]};
@@ -965,6 +966,14 @@ $('#floor').onclick=e=>{const b=e.target.closest('button');if(b)showFloor(b.data
 $('#hMinus').onclick=()=>{st.hsize=Math.max(8,st.hsize-1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
 $('#hPlus').onclick=()=>{st.hsize=Math.min(40,st.hsize+1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
 
+/* ---------- printing ---------- */
+function doPrint(which){
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(!framed){try{window.print()}catch(e){}return}
+  // Inside an embed (Google Sites, etc.) printing is usually blocked, so open the page in its own tab and print there.
+  const u=new URL(location.href);u.search='?print='+which;u.hash='#'+which;
+  const a=document.createElement('a');a.href=u.toString();a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+}
 /* ---------- tabs ---------- */
 const TABS=['partners','match','human'];
 function showTab(t){st.tab=TABS.includes(t)?t:'partners';
@@ -975,6 +984,8 @@ function showTab(t){st.tab=TABS.includes(t)?t:'partners';
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 renderPartners();renderMatch();renderRound();renderBuild();renderTrans();showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
+const printReq=(()=>{try{return new URLSearchParams(location.search).get('print')}catch(e){return null}})();
+if(printReq==='partners'||printReq==='match'){showTab(printReq);setTimeout(()=>{try{window.print()}catch(e){}},900)}
 }
 </script>
 

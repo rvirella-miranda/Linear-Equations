@@ -266,7 +266,11 @@ table.tv th{background:var(--note2)}
             <div class="nav">
               <button type="button" class="btn primary" id="bCheck">Check the line</button>
               <button type="button" class="btn" id="bClear">Clear points</button>
-              <button type="button" class="btn" id="bNew">New line ▶</button>
+              </div>
+            <div class="nav">
+              <button type="button" class="btn" id="bPrev">◀ Previous line</button>
+              <button type="button" class="btn" id="bNew">Next line ▶</button>
+              <button type="button" class="btn" id="bReset">Start over at Line 1</button>
             </div>
           </div>
           <div class="paper purple" style="margin-top:28px">
@@ -305,6 +309,7 @@ table.tv th{background:var(--note2)}
               <button type="button" class="btn" id="tBack">◀ Back</button>
               <button type="button" class="btn primary" id="tNext">Next step ▶</button>
               <button type="button" class="btn" id="tNew">New round</button>
+              <button type="button" class="btn" id="tReset">Start over at Round 1</button>
             </div>
             <p class="hint">Arrow keys step through on a clicker or keyboard.</p>
           </div>
@@ -337,6 +342,7 @@ table.tv th{background:var(--note2)}
             <button type="button" class="btn" id="back">◀ Back</button>
             <button type="button" class="btn primary" id="next">Next step ▶</button>
             <button type="button" class="btn" id="newRound">New round</button>
+            <button type="button" class="btn" id="rReset">Start over at Round 1</button>
           </div>
           <p class="hint">Arrow keys step through on a clicker or keyboard.</p>
         </div>
@@ -808,7 +814,7 @@ function feedback(B){
 function renderBuild(){
   setPressed('#blvl','l',st.bLevel);setPressed('#bfmt','f',st.bFmt);
   if(!T)T=makeTarget();
-  $('#bTitle').textContent=`Line ${st.bN}`;
+  $('#bTitle').textContent=`Line ${st.bN}`;$('#bPrev').disabled=st.bN===1;
   let h;
   if(st.bFmt==='free')h=`<p class="who">Free build</p><p class="say">Rope holders: make any straight line you like, standing on whole-number points. Seats: predict its equation on your whiteboards.</p>`;
   else if(T.fmt==='eq')h=`<p class="who">Build this line:</p><p class="big a">${si(T)}</p>`;
@@ -860,6 +866,10 @@ $('#bCheck').onclick=()=>{if(bpts.length===2&&!(bpts[0][0]===bpts[1][0]&&bpts[0]
 $('#bClear').onclick=()=>{bpts=[];bchk=false;bshow=false;renderBuild()};
 const newLine=()=>{T=null;bpts=[];bchk=false;bshow=false;renderBuild()};
 $('#bNew').onclick=()=>{st.bN++;newLine()};
+$('#bPrev').onclick=()=>{if(st.bN>1){st.bN--;newLine()}};
+$('#bReset').onclick=()=>{st.bN=1;newLine()};
+$('#tReset').onclick=()=>{st.tRound=1;st.tStep=0;renderTrans()};
+$('#rReset').onclick=()=>{st.round=1;st.step=0;renderRound()};
 $('#blvl').onclick=e=>{const b=e.target.closest('button');if(b){st.bLevel=+b.dataset.l;newLine()}};
 $('#bfmt').onclick=e=>{const b=e.target.closest('button');if(b){st.bFmt=b.dataset.f;newLine()}};
 const bRO=new ResizeObserver(drawBuild);bRO.observe(buildSvg);

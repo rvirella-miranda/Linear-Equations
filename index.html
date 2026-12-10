@@ -115,6 +115,8 @@ ol.steps li{margin:6px 0}
 .snake .lk{padding:6px 12px;border:2px solid var(--ol);border-radius:999px;background:var(--note);font-size:15px;white-space:nowrap}
 .snake .ar{font-size:13px;font-weight:700;color:var(--berry);white-space:nowrap}
 .fig.tap svg{cursor:pointer}
+.try{margin-top:16px;padding-top:12px;border-top:2px dashed var(--line)}
+.try .who{margin-top:0}
 .res{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:2px solid var(--ol);font-size:16px}
 .res.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
 .res.no{border-color:var(--berry);background:color-mix(in srgb,var(--berry) 10%,var(--panel))}
@@ -299,11 +301,12 @@ table.tv th{background:var(--note2)}
         </div>
       </div>
       <div class="hp">
-        <div class="fig"><svg id="transSvg" role="img" aria-label="Shape and its image on the coordinate plane"></svg></div>
+        <div class="fig tap"><svg id="transSvg" role="img" aria-label="Shape and its image on the coordinate plane"></svg></div>
         <div>
           <div class="paper">
             <div class="rhead"><h2 class="hd" id="tTitle">Round 1</h2><span class="badge perp" id="tBadge"></span></div>
             <div id="tBody"></div>
+            <div id="tTry"></div>
             <div class="dots" id="tDots"></div>
             <div class="nav">
               <button type="button" class="btn" id="tBack">◀ Back</button>
@@ -332,11 +335,12 @@ table.tv th{background:var(--note2)}
       <label class="chk"><input type="checkbox" id="hv"> Include horizontal and vertical lines</label>
     </div>
     <div class="hp">
-      <div class="fig" id="plane"><svg id="planeSvg" role="img" aria-label="Coordinate plane for this round"></svg></div>
+      <div class="fig tap" id="plane"><svg id="planeSvg" role="img" aria-label="Coordinate plane for this round"></svg></div>
       <div>
         <div class="paper">
           <div class="rhead"><h2 class="hd" id="rTitle">Round 1</h2><span class="badge" id="rBadge"></span></div>
           <div id="rBody"></div>
+          <div id="rTry"></div>
           <div class="dots" id="rDots"></div>
           <div class="nav">
             <button type="button" class="btn" id="back">◀ Back</button>
@@ -588,7 +592,7 @@ function renderRound(){
   if(st.step>=2)h+=`<p class="who">Crew B, build the line ${rel} to Crew A's, through P ${pt}.</p>`;
   if(st.step===2)h+=`<p class="say">Seats: write Crew B's equation on your whiteboard.</p>`;
   if(st.step>=3)h+=`<p class="big b">${si(R.ans)}</p><p class="say">Crew B stands on ${sp(R.as)}.</p><div class="work">${workHTML()}</div>`;
-  $('#rBody').innerHTML=h;
+  $('#rBody').innerHTML=h;ppSync();renderPPTry();
   $('#rDots').innerHTML=Array.from({length:STEPS},(_,i)=>`<i class="${i<=st.step?'on':''}"></i>`).join('');
   $('#back').disabled=st.step===0&&st.round===1;
   $('#next').textContent=st.step<STEPS-1?['Show Crew A’s line ▶','Give the challenge ▶','Reveal Crew B ▶'][st.step]:'Next round ▶';
@@ -616,6 +620,7 @@ function drawPlane(){
     o+=spot(R.as[1],'var(--berry)','B')}
   if(st.step>=1)o+=spot(R.bs[0],'var(--blue)','A')+spot(R.bs[1],'var(--blue)','A');
   if(st.step>=2){const p=R.P,r=Math.max(12,u*.36);o+=`<rect x="${X(p[0])-r}" y="${Y(p[1])-r}" width="${2*r}" height="${2*r}" rx="5" fill="var(--gold)" stroke="var(--panel)" stroke-width="3" transform="rotate(45 ${X(p[0])} ${Y(p[1])})"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">P</text><text x="${X(p[0])+(R.stair&&R.stair[0]>0&&st.step>=3?-(r+8):r+8)}" y="${Y(p[1])-r}" text-anchor="${R.stair&&R.stair[0]>0&&st.step>=3?'end':'start'}">(${N(p[0])}, ${N(p[1])})</text>`}
+  o+=ppDrawExtra(X,Y,u,E);
   planeSvg.innerHTML=o;
 }
 const planeRO=new ResizeObserver(drawPlane);planeRO.observe(planeSvg);
@@ -942,7 +947,7 @@ function renderTrans(){
   if(st.tStep>=2){
     h+=`<div class="tmap">${TR.shape.map((p,i)=>`<span class="p">${LET[i]} ${pt(p)}</span><span>→</span><span class="q">${LET[i]}′ ${pt(TR.image[i])}</span>`).join('')}</div>`;
     h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--berry)">${builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
-  $('#tBody').innerHTML=h;
+  $('#tBody').innerHTML=h;tSync();renderTTry();
   $('#tDots').innerHTML=Array.from({length:TSTEPS},(_,i)=>`<i class="${i<=st.tStep?'on':''}"></i>`).join('');
   $('#tBack').disabled=st.tStep===0&&st.tRound===1;
   $('#tNext').textContent=['Give the move ▶','Reveal the image ▶','Next round ▶'][st.tStep];
@@ -976,6 +981,7 @@ function drawTrans(){
     o+=labels(TR.image,'var(--berry)','′');
   }
   o+=labels(TR.shape,'var(--blue)','');
+  o+=tDrawExtra(X,Y,u);
   transSvg.innerHTML=o;
 }
 const E=()=>6.4;
@@ -997,6 +1003,73 @@ function showFloor(f){st.floor=['build','pp','trans'].includes(f)?f:'build';setP
 $('#floor').onclick=e=>{const b=e.target.closest('button');if(b)showFloor(b.dataset.f)};
 $('#hMinus').onclick=()=>{st.hsize=Math.max(8,st.hsize-1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
 $('#hPlus').onclick=()=>{st.hsize=Math.min(40,st.hsize+1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
+
+/* ---------- Try it online (P&P and transformations) ---------- */
+const sameS=(a,b)=>a.v?!!b.v:!b.v&&a.n===b.n&&a.d===b.d;
+const collinear=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])===0;
+function tapPoint(svg,e){const K=kit(svg);if(!K)return null;const r=svg.getBoundingClientRect();
+  const x=Math.round((e.clientX-r.left-K.ox)/K.u),y=Math.round((K.oy-(e.clientY-r.top))/K.u);
+  return Math.abs(x)>LIM||Math.abs(y)>LIM?null:[x,y]}
+function stuMarks(X,Y,u,pts,labels,states){return pts.map((p,i)=>{const col=states?(states[i]?'var(--ok)':'var(--berry)'):'var(--gold)';
+  return`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(11,u*.3)}" fill="var(--panel)" fill-opacity=".85" stroke="${col}" stroke-width="4"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:${col};font-weight:700">${labels[i]}</text>`}).join('')}
+let ppPts=[],ppRes=null,ppKey='';
+const ppTarget=()=>!R?null:st.step===0?R.base:st.step===2?R.ans:null;
+function ppSync(){const k=`${st.round}-${st.step}-${st.mode}-${st.hv}`;if(k!==ppKey){const keep=ppRes&&st.step===3&&ppKey===`${st.round}-2-${st.mode}-${st.hv}`;ppKey=k;if(!keep){ppPts=[];ppRes=null}}}
+function renderPPTry(){
+  const box=$('#rTry'),tgt=ppTarget();
+  if(!tgt){box.innerHTML=ppRes&&st.step===3?`<div class="try"><p class="hint">Gold circles show the points tapped before the reveal.</p></div>`:'';return}
+  const who=st.step===0?'Crew A’s line':'Crew B’s line';
+  box.innerHTML=`<div class="try"><p class="who">Try it online</p><p class="hint">Tap two points on ${who}${st.step===2?'. One of them can be P':''}. Tap a point again to remove it.</p>${ppRes?`<div class="res ${ppRes.ok?'ok':'no'}"><p>${ppRes.msg}</p></div>`:''}<div class="nav"><button type="button" class="btn primary" id="ppCheck"${ppPts.length<2?' disabled':''}>Check my line</button><button type="button" class="btn" id="ppClear">Clear points</button></div></div>`;
+  $('#ppCheck').onclick=ppCheck;$('#ppClear').onclick=()=>{ppPts=[];ppRes=null;renderPPTry();drawPlane()};
+}
+function ppCheck(){
+  const tgt=ppTarget(),[p,q]=ppPts;if(!tgt||ppPts.length<2)return;
+  if(onLine(tgt,p)&&onLine(tgt,q)){ppRes={ok:true,msg:`<b>✓ Correct!</b> Both points are on ${st.step===0?'Crew A’s':'Crew B’s'} line.${st.step===2?' Press Reveal to compare.':''}`}}
+  else{const B=built(p,q),bs=B.v?VERT:B.s;let m;
+    if(st.step===0)m=sameS(bs,tgt.s)?'The slope is right, but the line is shifted. Check where it crosses the y-axis.':onLine(tgt,p)||onLine(tgt,q)?'One point is on the line. Check the other one: use the slope to step from the first point.':'Not yet. Find the y-intercept first, then step out the slope.';
+    else{const thruP=collinear(p,q,R.P),base=R.base.s,par=R.kind==='par';
+      if(sameS(bs,tgt.s))m='Right slope! But the line has to go through P.';
+      else if(!thruP)m='Your line needs to go through P, and it needs the right slope.';
+      else if(par)m=sameS(bs,perp(base))?'That line is perpendicular. Parallel lines need the <b>same</b> slope as Crew A’s line.':'It goes through P, but parallel lines need the <b>same</b> slope as Crew A’s line.';
+      else if(sameS(bs,base))m='That line is parallel. Perpendicular lines need the <b>opposite reciprocal</b> of Crew A’s slope.';
+      else if(!base.v&&base.n!==0&&!bs.v&&sameS(bs,S(-base.n,base.d)))m='You changed the sign, but didn’t flip the fraction. Perpendicular slopes are opposite <b>and</b> reciprocal.';
+      else if(!base.v&&base.n!==0&&!bs.v&&sameS(bs,S(base.d,base.n)))m='You flipped the fraction, but the sign has to change too.';
+      else m='It goes through P. Now fix the slope: perpendicular lines need the opposite reciprocal of Crew A’s slope.'}
+    ppRes={ok:false,msg:m}}
+  renderPPTry();drawPlane();
+}
+function ppDrawExtra(X,Y,u,E){
+  if(!ppPts.length)return'';let o='';
+  if(ppPts.length===2&&ppRes){const B=built(ppPts[0],ppPts[1]),col=ppRes.ok?'var(--ok)':'var(--berry)';
+    const a=B.v?[X(B.x),Y(-E),X(B.x),Y(E)]:[X(-E),Y(B.s.n/B.s.d*-E+B.c.n/B.c.d),X(E),Y(B.s.n/B.s.d*E+B.c.n/B.c.d)];
+    o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round" clip-path="url(#clip)"/>`}
+  return o+stuMarks(X,Y,u,ppPts,['1','2'],ppRes?ppPts.map(()=>ppRes.ok):null);
+}
+planeSvg.addEventListener('click',e=>{if(!ppTarget())return;const P=tapPoint(planeSvg,e);if(!P)return;
+  const i=ppPts.findIndex(p=>p+''===P+'');if(i>=0)ppPts.splice(i,1);else{ppPts.push(P);if(ppPts.length>2)ppPts.shift()}
+  ppRes=null;renderPPTry();drawPlane()});
+
+let tPts=[],tRes=null,tKey='';
+function tSync(){const k=`${st.tRound}-${st.tStep}-${st.tType}-${st.tShape}`;if(k!==tKey){const keep=tRes&&k.split('-')[0]===tKey.split('-')[0]&&st.tStep===2;tKey=k;if(!keep){tPts=[];tRes=null}}}
+const primes=()=>LET.slice(0,st.tShape).split('').map(c=>c+'′');
+function renderTTry(){
+  const box=$('#tTry');
+  if(st.tStep!==1){box.innerHTML=tRes&&st.tStep===2?`<div class="try"><p class="hint">Circles show the points tapped before the reveal: green right, red not yet.</p></div>`:'';return}
+  const L=primes(),next=L[tPts.length];
+  box.innerHTML=`<div class="try"><p class="who">Try it online</p><p class="hint">${next?`Tap where <b>${next}</b> goes.`:'All points placed.'} Tap in order: ${L.join(', ')}.</p>${tPts.length?`<p class="say">${tPts.map((p,i)=>`${L[i]} ${pt(p)}`).join('&emsp;')}</p>`:''}${tRes?`<div class="res ${tRes.ok?'ok':'no'}"><p>${tRes.msg}</p></div>`:''}<div class="nav"><button type="button" class="btn primary" id="tCheck"${tPts.length<st.tShape?' disabled':''}>Check my points</button><button type="button" class="btn" id="tUndo"${tPts.length?'':' disabled'}>Undo last</button><button type="button" class="btn" id="tClear">Clear points</button></div></div>`;
+  $('#tCheck').onclick=tCheck;$('#tUndo').onclick=()=>{tPts.pop();tRes=null;renderTTry();drawTrans()};$('#tClear').onclick=()=>{tPts=[];tRes=null;renderTTry();drawTrans()};
+}
+function tCheck(){
+  const img=TR.image,L=primes(),marks=tPts.map((p,i)=>p+''===img[i]+''),n=marks.filter(Boolean).length;
+  if(n===img.length){tRes={ok:true,marks,msg:`<b>✓ All ${n} points are right!</b> Press Reveal to see the image and the rule.`}}
+  else{const setOk=tPts.every(p=>img.some(q=>q+''===p+''));
+    const hint=TR.steps.length>1?'Do step 1 to every point first, then do step 2.':{tr:'Every point slides the same distance in the same direction.',rf:'A reflected point is the same distance from the mirror line, on the other side.',rot:'Turn each point around the origin. For a 90° turn, x and y trade places and one of them changes sign.',dil:'Multiply both coordinates of each point by the scale factor.'}[TR.steps[0].g];
+    tRes={ok:false,marks,msg:setOk?`You found the right spots, but the letters are mixed up. Tap them in order: ${L.join(', ')}.`:`${n} of ${img.length} right. Check ${L.filter((_,i)=>!marks[i]).join(' and ')}. ${hint}`}}
+  renderTTry();drawTrans();
+}
+function tDrawExtra(X,Y,u){return tPts.length?stuMarks(X,Y,u,tPts,primes(),tRes?tRes.marks:null):''}
+transSvg.addEventListener('click',e=>{if(st.tStep!==1||!TR)return;const P=tapPoint(transSvg,e);if(!P)return;
+  if(tPts.length>=st.tShape)return;tPts.push(P);tRes=null;renderTTry();drawTrans()});
 
 /* ---------- printing ---------- */
 function doPrint(which){

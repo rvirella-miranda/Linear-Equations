@@ -249,8 +249,11 @@ table.tv th{background:var(--note2)}
         <button type="button" data-f="pp">Parallel &amp; perpendicular</button>
         <button type="button" data-f="trans">Transformations</button>
       </div>
+      <div class="fld">Grid <span class="seg" role="group" aria-label="Grid size" id="gridsz"><button type="button" data-g="5">−5 to 5</button><button type="button" data-g="10">−10 to 10</button><button type="button" data-g="20">−20 to 20</button></span></div>
       <div class="fld">Students <span class="num"><button type="button" id="hMinus" aria-label="Fewer students">−</button><output id="hsize">21</output><button type="button" id="hPlus" aria-label="More students">+</button></span></div>
     </div>
+
+    <p class="note" id="gridNote" hidden>Bigger grids are for practicing online; your floor tape only goes from −5 to 5. Rounds use bigger numbers on bigger grids.</p>
 
     <div id="fBuild" hidden>
       <div class="bar">
@@ -479,7 +482,7 @@ const cardInner=c=>c.form==='tr'?`<span class="eq">${si(c.base)}</span><span cla
 window.PPL={makeSet,relation,eqHTML,si,cardInner};
 
 const st={tab:'partners',pTopic:'pp',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
-  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',mPrintAs:'cards',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
+  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',mPrintAs:'cards',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0,grid:5};
 try{Object.assign(st,JSON.parse(localStorage.getItem('lotm')||'{}'));st.key=false;st.mKey=false}catch(e){}
 const save=()=>{try{localStorage.setItem('lotm',JSON.stringify(st))}catch(e){}};
 let SET;
@@ -548,25 +551,25 @@ $('#key').addEventListener('mouseover',e=>{const li=e.target.closest('li[data-n]
 
 /* ---------- Human Coordinate Plane ---------- */
 const RS=[[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2],[3,1],[-3,1],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]];
-const LIM=5;
+let LIM=5;
 const onLine=(L,[x,y])=>L.s.v?x===L.b:y*L.s.d===L.s.n*x+L.b*L.s.d;
 function latt(L){const o=[];for(let x=-LIM;x<=LIM;x++)for(let y=-LIM;y<=LIM;y++)if(onLine(L,[x,y]))o.push([x,y]);return o}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function farPair(pts){let best=[pts[0],pts[1]],d=0;for(const a of pts)for(const b of pts){const e=dist(a,b);if(e>d){d=e;best=[a,b]}}return best}
 function makeRound(r){
-  const rng=mulberry32(hashStr(`h-${r}-${st.mode}-${st.hv}`));
+  const rng=mulberry32(hashStr(`h-${r}-${st.mode}-${st.hv}${gridSalt()}`)),Z=Math.round(4*LIM/5);
   for(let t=0;t<800;t++){
     const kind=st.mode==='mix'?(rng()<.5?'par':'perp'):st.mode;
     const s0=st.hv&&rng()<.25?(rng()<.5?S(0):VERT):S(...RS[ri(rng,RS.length)]);
     const s1=kind==='par'?s0:perp(s0);
-    const base={s:s0,b:ri(rng,9)-4};
+    const base={s:s0,b:ri(rng,2*Z+1)-Z};
     if(base.s.v&&base.b===0)continue;
     const lb=latt(base);if(lb.length<2)continue;
-    const P=[ri(rng,9)-4,ri(rng,9)-4];
+    const P=[ri(rng,2*Z+1)-Z,ri(rng,2*Z+1)-Z];
     if(onLine(base,P))continue;
     let b1;
     if(s1.v)b1=P[0];else if(s1.n===0)b1=P[1];else{if(P[0]===0||(P[1]*s1.d-s1.n*P[0])%s1.d!==0)continue;b1=(P[1]*s1.d-s1.n*P[0])/s1.d}
-    if(Math.abs(b1)>6)continue;
+    if(Math.abs(b1)>Math.round(6*LIM/5))continue;
     const ans={s:s1,b:b1};
     const la=latt(ans);if(la.length<2)continue;
     const bs=farPair(lb);if(dist(bs[0],bs[1])<3)continue;
@@ -614,12 +617,13 @@ const planeSvg=$('#planeSvg');
 function drawPlane(){
   if(!R)return;
   const W=planeSvg.clientWidth,H=planeSvg.clientHeight;if(!W)return;
-  const pad=30,u=(Math.min(W,H)-2*pad)/12,ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=6.4;
+  const pad=30,u=(Math.min(W,H)-2*pad)/(2*LIM+2),ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=LIM+1.4;
   let o=`<defs><clipPath id="clip"><rect x="${X(-E)}" y="${Y(E)}" width="${2*E*u}" height="${2*E*u}"/></clipPath></defs>`;
-  for(let i=-6;i<=6;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
+  for(let i=-LIM-1;i<=LIM+1;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
   const tw=Math.max(8,u*.32);
   o+=`<g opacity=".75"><rect x="${X(-LIM-.3)}" y="${oy-tw/2}" width="${(2*LIM+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(LIM+.3)}" width="${tw}" height="${(2*LIM+.6)*u}" fill="var(--tape)"/></g>`;
-  for(let i=-LIM;i<=LIM;i++){if(!i||(u<26&&i%2))continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
+  const TS=LIM>10?5:LIM>5?2:u<26?2:1;
+  for(let i=-LIM;i<=LIM;i++){if(!i||i%TS)continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
   const full=(L,col)=>{const a=L.s.v?[X(L.b),Y(-E),X(L.b),Y(E)]:[X(-E),Y(L.s.n/L.s.d*-E+L.b),X(E),Y(L.s.n/L.s.d*E+L.b)];return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="2.5" stroke-dasharray="7 6" clip-path="url(#clip)"/>`};
   const rope=(p,q,col)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="${Math.max(5,u*.16)}" stroke-linecap="round"/>`;
   const spot=(p,col,lab)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(10,u*.32)}" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">${lab}</text>`;
@@ -655,12 +659,13 @@ const roster=(start,k)=>Array.from({length:k},(_,i)=>((start+i)%st.hsize)+1);
 /* ---------- shared plane drawing ---------- */
 function kit(svg){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
-  const pad=30,u=(Math.min(W,H)-2*pad)/12,ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=6.4,id=svg.id;
+  const pad=30,u=(Math.min(W,H)-2*pad)/(2*LIM+2),ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=LIM+1.4,id=svg.id;
   let o=`<defs><clipPath id="${id}c"><rect x="${X(-E)}" y="${Y(E)}" width="${2*E*u}" height="${2*E*u}"/></clipPath><marker id="${id}m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--gold)"/></marker></defs>`;
-  for(let i=-6;i<=6;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
+  for(let i=-LIM-1;i<=LIM+1;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
   const tw=Math.max(8,u*.32);
   o+=`<g opacity=".75"><rect x="${X(-LIM-.3)}" y="${oy-tw/2}" width="${(2*LIM+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(LIM+.3)}" width="${tw}" height="${(2*LIM+.6)*u}" fill="var(--tape)"/></g>`;
-  for(let i=-LIM;i<=LIM;i++){if(!i||(u<26&&i%2))continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
+  const TS=LIM>10?5:LIM>5?2:u<26?2:1;
+  for(let i=-LIM;i<=LIM;i++){if(!i||i%TS)continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
   const K={W,H,u,ox,oy,X,Y,E,o,clip:`url(#${id}c)`,arrow:`url(#${id}m)`};
   K.line=(m,c,vx,col,dash='7 6',w=2.5)=>{const a=vx!=null?[X(vx),Y(-E),X(vx),Y(E)]:[X(-E),Y(m*-E+c),X(E),Y(m*E+c)];return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" clip-path="${K.clip}"/>`};
   K.rope=(p,q,col)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="${Math.max(5,u*.16)}" stroke-linecap="round"/>`;
@@ -798,12 +803,12 @@ $('#mkeyBtn').onclick=()=>{st.mKey=!st.mKey;renderMatch();if(st.mKey)$('#mkey').
 const BS={1:[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1]],2:[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1]],3:[[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]]};
 let T=null,bpts=[],bchk=false,bshow=false;
 function makeTarget(){
-  const rng=mulberry32(hashStr(`b-${st.bN}-${st.bLevel}-${st.bFmt}`));
+  const rng=mulberry32(hashStr(`b-${st.bN}-${st.bLevel}-${st.bFmt}${gridSalt()}`)),Z3=Math.round(3*LIM/5),Z4=Math.round(4*LIM/5);
   for(;;){
     let L;const r=rng();
-    if(st.bLevel===1&&r<.15)L={s:S(0),b:(ri(rng,4)+1)*(rng()<.5?-1:1)};
-    else if(st.bLevel===1&&r<.3)L={s:VERT,b:(ri(rng,4)+1)*(rng()<.5?-1:1)};
-    else{const c=BS[st.bLevel][ri(rng,BS[st.bLevel].length)];L={s:S(c[0],c[1]),b:st.bLevel===1?0:ri(rng,7)-3};if(st.bLevel===2&&L.b===0)continue}
+    if(st.bLevel===1&&r<.15)L={s:S(0),b:(ri(rng,Z4)+1)*(rng()<.5?-1:1)};
+    else if(st.bLevel===1&&r<.3)L={s:VERT,b:(ri(rng,Z4)+1)*(rng()<.5?-1:1)};
+    else{const c=BS[st.bLevel][ri(rng,BS[st.bLevel].length)];L={s:S(c[0],c[1]),b:st.bLevel===1?0:ri(rng,2*Z3+1)-Z3};if(st.bLevel===2&&L.b===0)continue}
     const pts=latt(L);if(pts.length<3)continue;
     const fmt=st.bFmt==='mix'?['eq','table','words'][ri(rng,3)]:st.bFmt;
     let tbl=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const mid=Math.max(0,Math.min(tbl.length-3,Math.floor((tbl.length-3)/2)+ri(rng,2)));tbl=tbl.slice(mid,mid+3);
@@ -893,49 +898,69 @@ const bRO=new ResizeObserver(drawBuild);bRO.observe(buildSvg);
 
 /* ---------- Transformations ---------- */
 const tx=(v,a)=>a>0?`${v} + ${a}`:a<0?`${v} ${MINUS} ${-a}`:v;
+const UF={2:'½',3:'⅓',4:'¼'};
+const fracH=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+function dil(kn,kd){const k=kn/kd,kt=kd===1?String(kn):UF[kd];
+  return{f:([x,y])=>[x*k,y*k],txt:`Dilate by a scale factor of ${kt}, centered at the origin`,rule:`(x, y) → (${kt}x, ${kt}y)`,g:'dil',key:'dil',kn,kd}}
 const TF={
-  rx:{f:([x,y])=>[x,-y],txt:'Reflect over the x-axis',rule:`(x, y) → (x, ${MINUS}y)`,g:'rf'},
-  ry:{f:([x,y])=>[-x,y],txt:'Reflect over the y-axis',rule:`(x, y) → (${MINUS}x, y)`,g:'rf'},
-  ryx:{f:([x,y])=>[y,x],txt:'Reflect over the line y = x',rule:'(x, y) → (y, x)',g:'rf'},
-  r90:{f:([x,y])=>[-y,x],txt:'Rotate 90° counterclockwise about the origin',rule:`(x, y) → (${MINUS}y, x)`,g:'rot'},
-  r270:{f:([x,y])=>[y,-x],txt:'Rotate 90° clockwise about the origin',rule:`(x, y) → (y, ${MINUS}x)`,g:'rot'},
-  r180:{f:([x,y])=>[-x,-y],txt:'Rotate 180° about the origin',rule:`(x, y) → (${MINUS}x, ${MINUS}y)`,g:'rot'},
-  d2:{f:([x,y])=>[2*x,2*y],txt:'Dilate by a scale factor of 2, centered at the origin',rule:'(x, y) → (2x, 2y)',g:'dil'},
-  dh:{f:([x,y])=>[x/2,y/2],txt:'Dilate by a scale factor of ½, centered at the origin',rule:'(x, y) → (½x, ½y)',g:'dil'}};
-function trans(rng){let a,b;do{a=ri(rng,9)-4;b=ri(rng,9)-4}while(Math.abs(a)+Math.abs(b)<2);
+  rx:{f:([x,y])=>[x,-y],txt:'Reflect over the x-axis',rule:`(x, y) → (x, ${MINUS}y)`,g:'rf',key:'rx'},
+  ry:{f:([x,y])=>[-x,y],txt:'Reflect over the y-axis',rule:`(x, y) → (${MINUS}x, y)`,g:'rf',key:'ry'},
+  ryx:{f:([x,y])=>[y,x],txt:'Reflect over the line y = x',rule:'(x, y) → (y, x)',g:'rf',key:'ryx'},
+  r90:{f:([x,y])=>[-y,x],txt:'Rotate 90° counterclockwise about the origin',rule:`(x, y) → (${MINUS}y, x)`,g:'rot',key:'r90'},
+  r270:{f:([x,y])=>[y,-x],txt:'Rotate 90° clockwise about the origin',rule:`(x, y) → (y, ${MINUS}x)`,g:'rot',key:'r270'},
+  r180:{f:([x,y])=>[-x,-y],txt:'Rotate 180° about the origin',rule:`(x, y) → (${MINUS}x, ${MINUS}y)`,g:'rot',key:'r180'},
+  d2:dil(2,1),d3:dil(3,1),dh:dil(1,2),d13:dil(1,3),d14:dil(1,4)};
+const zoomZ=()=>LIM/5;
+function trans(rng){const R=Math.round(4*zoomZ());let a,b;do{a=ri(rng,2*R+1)-R;b=ri(rng,2*R+1)-R}while(Math.abs(a)+Math.abs(b)<2);
   const parts=[a?`${Math.abs(a)} ${a>0?'right':'left'}`:'',b?`${Math.abs(b)} ${b>0?'up':'down'}`:''].filter(Boolean).join(' and ');
-  return{f:([x,y])=>[x+a,y+b],txt:`Slide ${parts}`,rule:`(x, y) → (${tx('x',a)}, ${tx('y',b)})`,g:'tr',a,b}}
+  return{f:([x,y])=>[x+a,y+b],txt:`Slide ${parts}`,rule:`(x, y) → (${tx('x',a)}, ${tx('y',b)})`,g:'tr',key:'tr',a,b}}
+function reflLine(rng,horiz){const R=Math.max(1,Math.round(3*zoomZ()));let c;do{c=ri(rng,2*R+1)-R}while(!c);
+  return horiz?{f:([x,y])=>[x,2*c-y],txt:`Reflect over the line y = ${N(c)}`,rule:`(x, y) → (x, ${N(2*c)} ${MINUS} y)`,g:'rf',key:'rxk',c}
+             :{f:([x,y])=>[2*c-x,y],txt:`Reflect over the line x = ${N(c)}`,rule:`(x, y) → (${N(2*c)} ${MINUS} x, y)`,g:'rf',key:'ryh',c}}
+const stepFor=(n,rng)=>n==='tr'?trans(rng):n==='rxk'?reflLine(rng,true):n==='ryh'?reflLine(rng,false):TF[n];
+function coordSet(kinds){
+  const rng=(a)=>{const o=[];for(let v=-a;v<=a;v++)o.push(v);return o},mult=m=>rng(LIM).filter(v=>v%m===0);
+  if(kinds.includes('d14'))return mult(4);if(kinds.includes('d13'))return mult(3);if(kinds.includes('dh'))return mult(2).filter(v=>Math.abs(v)<LIM);
+  if(kinds.includes('d3'))return rng(Math.floor(LIM/3));if(kinds.includes('d2'))return rng(Math.floor(LIM/2));return rng(LIM-1)}
+function cyclePick(pool,round,salt){const n=pool.length;if(n<2)return pool[0];
+  const ord=c=>shuffle(mulberry32(hashStr(`cy-${salt}-${c}`)),pool.slice());
+  const at=r=>ord(Math.floor((r-1)/n))[(r-1)%n];let pk=at(round);
+  if(round>1&&pk===at(round-1))pk=ord(Math.floor((round-1)/n))[((round-1)%n+1)%n];return pk}
 const area2=P=>Math.abs(P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0));
 function hull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
   for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
   for(const q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
   return lo.slice(0,-1).concat(up.slice(0,-1))}
+const gridSalt=()=>LIM===5?'':`-g${LIM}`;
 function makeTrans(){
-  const rng=mulberry32(hashStr(`t-${st.tRound}-${st.tType}-${st.tShape}`)),k=st.tShape;
-  const pools={tr:['tr'],rf:['rx','ry','ryx'],rot:['r90','r270','r180'],dil:['d2','dh'],mix:['tr','tr','rx','ry','ryx','r90','r270','r180','d2','dh']};
-  for(let t=0;t<5000;t++){
-    let kinds;
-    const lineMode=k===2;
-    if(st.tType==='two'){const p=lineMode?['tr','rx','ry','d2','dh']:['tr','rx','ry','r90','r270','r180'];do{kinds=[p[ri(rng,p.length)],p[ri(rng,p.length)]]}while(kinds[0]===kinds[1])}
-    else{const p=lineMode?pools[st.tType].filter(x=>!['r90','r270','r180'].includes(x)):pools[st.tType];kinds=[p[ri(rng,p.length)]]}
-    const steps=kinds.map(n=>n==='tr'?trans(rng):TF[n]);
-    const vals=kinds.includes('dh')?[-4,-2,0,2,4]:kinds.includes('d2')?[-2,-1,0,1,2]:[-4,-3,-2,-1,0,1,2,3,4];
-    const P=[];while(P.length<k){const p=[vals[ri(rng,vals.length)],vals[ri(rng,vals.length)]];if(!P.some(q=>q+''===p+''))P.push(p)}
+  const k=st.tShape,lineMode=k===2,rng=mulberry32(hashStr(`t-${st.tRound}-${st.tType}-${st.tShape}${gridSalt()}`));
+  const ROT=['r90','r270','r180'],RF=['rx','ry','ryx','rxk','ryh'],DL=['d2','d3','dh','d13','d14'];
+  const pools={tr:['tr'],rf:RF,rot:ROT,dil:DL,mix:['tr'].concat(RF,ROT,DL)};
+  const pool=st.tType==='two'?(lineMode?['tr','rx','ry','rxk','ryh','d2','dh']:['tr','rx','ry','rxk','ryh','r90','r270','r180']):pools[st.tType].filter(x=>!lineMode||!ROT.includes(x));
+  const first=cyclePick(pool,st.tRound,`${st.tType}-${k}${gridSalt()}`);
+  for(let t=0;t<8000;t++){
+    const lead=t<5000?first:pool[ri(rng,pool.length)];
+    let kinds=[lead];
+    if(st.tType==='two'){let b;do{b=pool[ri(rng,pool.length)]}while(b===lead);kinds=[lead,b]}
+    const steps=kinds.map(n=>stepFor(n,rng));
+    const vals=coordSet(kinds);
+    const P=[];let guard=0;while(P.length<k&&guard++<200){const p=[vals[ri(rng,vals.length)],vals[ri(rng,vals.length)]];if(!P.some(q=>q+''===p+''))P.push(p)}
+    if(P.length<k)continue;
     const shape=k===4?hull(P):P;if(shape.length!==k)continue;
-    if(k===2){if(dist(shape[0],shape[1])<3)continue}else if(area2(shape)<(kinds.includes('d2')?4:k===4?10:6))continue;
+    const small=kinds.includes('d3')||kinds.includes('d2');
+    if(k===2){if(dist(shape[0],shape[1])<(kinds.includes('d3')?2:3))continue}else if(area2(shape)<(small?4:k===4?10:6))continue;
     let cur=shape,ok=true;const stages=[shape];
-    for(const s of steps){cur=cur.map(s.f);if(cur.some(p=>Math.abs(p[0])>LIM||Math.abs(p[1])>LIM))ok=false;stages.push(cur)}
+    for(const s of steps){cur=cur.map(s.f);if(cur.some(p=>!Number.isInteger(p[0])||!Number.isInteger(p[1])||Math.abs(p[0])>LIM||Math.abs(p[1])>LIM))ok=false;stages.push(cur)}
     if(!ok)continue;
     const key=a=>a.map(p=>p+'').sort().join('|');if(key(cur)===key(shape))continue;
     if(cur.filter((p,i)=>shape.some(q=>q+''===p+'')).length>1)continue;
     if(k===2){const Lst=stages.map(P=>built(P[0],P[1]));
       if(Lst.some(B=>B.v))continue;
-      if(steps.some((st_,j)=>(st_===TF.ryx||st_===TF.r90||st_===TF.r270)&&Lst[j].s.n===0))continue;
+      if(steps.some((s_,j)=>['ryx','r90','r270'].includes(s_.key)&&Lst[j].s.n===0))continue;
       const L0=Lst[0],L1=Lst[Lst.length-1];
       if(L0.c.d!==1||L1.c.d!==1||latt({s:L0.s,b:L0.c.n}).length<3||latt({s:L1.s,b:L1.c.n}).length<3)continue;
-      if(!L0.v&&L0.c.d!==1||!L1.v&&L1.c.d!==1)continue;
       if(lineKeyB(L0)===lineKeyB(L1))continue;
-      if((L0.v||L0.s.n===0)&&rng()<.7)continue;
+      if(L0.s.n===0&&rng()<.7)continue;
       return{shape,steps,stages,image:cur,L0,L1}}
     return{shape,steps,stages,image:cur};
   }
@@ -952,7 +977,7 @@ const RTIP={tr:'Add to x to move right (subtract to move left). Add to y to move
 function lineMoves(){
   const names=['f','g','h'],Ls=TR.stages.map(P=>built(P[0],P[1])),INV='<sup>−1</sup>';
   const invHTML=B=>builtHTML({s:S(B.s.d*B.c.d,B.s.n*B.c.d),c:S(-B.c.n*B.s.d,B.c.d*B.s.n)}).replace(/^y = /,'');
-  return TR.steps.map((s,i)=>{const F=names[i],G=names[i+1],key=Object.keys(TF).find(k=>TF[k]===s)||'tr',Lp=Ls[i];let eq,tip;
+  return TR.steps.map((s,i)=>{const F=names[i],G=names[i+1],key=s.key||'tr',Lp=Ls[i];let eq,tip;
     const invNote=()=>`Here ${F}(x) = ${rhs(Lp)}, so ${F}${INV}(x) = ${invHTML(Lp)}.`;
     if(key==='tr'){const inner=s.a>0?`x − ${s.a}`:s.a<0?`x + ${-s.a}`:'x',outer=s.b>0?` + ${s.b}`:s.b<0?` − ${-s.b}`:'';
       eq=`${G}(x) = ${F}(${inner})${outer}`;
@@ -960,8 +985,12 @@ function lineMoves(){
     else if(key==='rx'){eq=`${G}(x) = −${F}(x)`;tip='The negative sign <b>outside</b> makes every y-value its opposite, so the line flips over the x-axis.'}
     else if(key==='ry'){eq=`${G}(x) = ${F}(−x)`;tip='The negative sign <b>inside</b> makes every x-value its opposite, so the line flips over the y-axis.'}
     else if(key==='r180'){eq=`${G}(x) = −${F}(−x)`;tip='Two negative signs. The one <b>inside</b> flips every x-value, and the one <b>outside</b> flips every y-value. Flipping both turns the line 180° about the origin.'}
-    else if(key==='d2'){eq=`${G}(x) = 2${F}(<span class="frac"><span>1</span><span>2</span></span>x)`;tip='The <b>2 outside</b> doubles every y-value, and the <b>½ inside</b> doubles every x-value. Together, every point ends up twice as far from the origin.'}
-    else if(key==='dh'){eq=`${G}(x) = <span class="frac"><span>1</span><span>2</span></span>${F}(2x)`;tip='The <b>½ outside</b> halves every y-value, and the <b>2 inside</b> halves every x-value. Together, every point ends up half as far from the origin.'}
+    else if(key==='rxk'){eq=`${G}(x) = ${N(2*s.c)} \u2212 ${F}(x)`;tip=`Reflecting over the line y = ${N(s.c)} flips every point to the other side of that line, the same distance away. The new y-value is ${N(2*s.c)} \u2212 (old y-value), and that\u2019s what ${N(2*s.c)} \u2212 ${F}(x) says.`}
+    else if(key==='ryh'){eq=`${G}(x) = ${F}(${N(2*s.c)} \u2212 x)`;tip=`Reflecting over the line x = ${N(s.c)} flips every point to the other side of that line, the same distance away. Inside the parentheses, ${N(2*s.c)} \u2212 x finds the matching x-value on the other side.`}
+    else if(key==='dil'){const big=s.kd===1,n=big?s.kn:s.kd;
+      eq=big?`${G}(x) = ${n}${F}(${fracH(1,n)}x)`:`${G}(x) = ${fracH(1,n)}${F}(${n}x)`;
+      tip=big?`The <b>${n} outside</b> multiplies every y-value by ${n}, and the <b>${UF[n]||'1/'+n} inside</b> multiplies every x-value by ${n}. Together, every point ends up ${n} times as far from the origin.`
+             :`The <b>${UF[n]} outside</b> divides every y-value by ${n}, and the <b>${n} inside</b> divides every x-value by ${n}. Together, every point ends up ${UF[n]} as far from the origin.`}
     else if(key==='ryx'){eq=`${G}(x) = ${F}${INV}(x)`;tip=`${F}${INV} is the <b>inverse</b> of ${F}: swap x and y. Swapping x and y reflects the line over the line y = x. ${invNote()}`}
     else if(key==='r90'){eq=`${G}(x) = ${F}${INV}(−x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>inside</b> then flips every x-value. Together they turn the line 90° counterclockwise about the origin. ${invNote()}`}
     else{eq=`${G}(x) = −${F}${INV}(x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>outside</b> then flips every y-value. Together they turn the line 90° clockwise about the origin. ${invNote()}`}
@@ -1011,7 +1040,7 @@ function drawTrans(){
       return`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(6,u*.17)}" fill="${col}" stroke="var(--panel)" stroke-width="2"/><text x="${X(p[0])+dx*22}" y="${Y(p[1])-dy*22+5}" text-anchor="middle" style="fill:${col};font-weight:700">${LET[i]}${pr}</text>`}).join('')};
   if(st.tStep>=2){
     TR.steps.forEach((s,i)=>{
-      if(s.g==='rf'){const m=TR.steps[i]===TF.rx?[-E(),0,E(),0]:TR.steps[i]===TF.ry?[0,-E(),0,E()]:[-E(),-E(),E(),E()];
+      if(s.g==='rf'){const m=s.key==='rx'?[-E(),0,E(),0]:s.key==='ry'?[0,-E(),0,E()]:s.key==='rxk'?[-E(),s.c,E(),s.c]:s.key==='ryh'?[s.c,-E(),s.c,E()]:[-E(),-E(),E(),E()];
         o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}
       if(s.g==='rot'||s.g==='dil'){o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--gold)"/>`;
         const A=TR.stages[i],B=TR.stages[i+1];(s.g==='rot'?[0]:A.map((_,j)=>j)).forEach(j=>{o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(A[j][0])}" y2="${Y(A[j][1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="4 5"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(B[j][0])}" y2="${Y(B[j][1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="4 5"/>`})}
@@ -1031,7 +1060,7 @@ function drawTrans(){
   o+=tDrawExtra(X,Y,u);
   transSvg.innerHTML=o;
 }
-const E=()=>6.4;
+const E=()=>LIM+1.4;
 function tStep(d){st.tStep+=d;if(st.tStep>=TSTEPS){st.tRound++;st.tStep=0}if(st.tStep<0){if(st.tRound>1){st.tRound--;st.tStep=TSTEPS-1}else st.tStep=0}renderTrans()}
 $('#tNext').onclick=()=>tStep(1);$('#tBack').onclick=()=>tStep(-1);$('#tNew').onclick=()=>{st.tRound++;st.tStep=0;renderTrans()};
 $('#ttype').onclick=e=>{const b=e.target.closest('button');if(b){st.tType=b.dataset.t;st.tStep=0;renderTrans()}};
@@ -1154,7 +1183,7 @@ function drawLineTrans(K){
   const{X,Y,u}=K;let o='';const full=(B,col,w)=>K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col,'',w);
   if(st.tStep>=1)o+=full(TR.L0,'var(--blue)',4);
   if(st.tStep>=2){
-    TR.steps.forEach(s=>{if(s===TF.rx||s===TF.ry||s===TF.ryx){const m=s===TF.rx?[-6.4,0,6.4,0]:s===TF.ry?[0,-6.4,0,6.4]:[-6.4,-6.4,6.4,6.4];o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}
+    TR.steps.forEach(s=>{if(s.g==='rf'){const e=E(),m=s.key==='rx'?[-e,0,e,0]:s.key==='ry'?[0,-e,0,e]:s.key==='rxk'?[-e,s.c,e,s.c]:s.key==='ryh'?[s.c,-e,s.c,e]:[-e,-e,e,e];o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}
       if(s.g==='dil')o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--gold)"/>`});
     o+=full(TR.L1,'var(--berry)',4);
     const a=TR.shape[0],b=TR.image[0];
@@ -1235,7 +1264,11 @@ function showTab(t){st.tab=TABS.includes(t)?t:'partners';
   if(st.tab==='human')requestAnimationFrame(()=>{drawPlane();drawBuild();drawTrans()});save()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
-renderPartners();renderMatch();renderRound();renderBuild();renderTrans();showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
+LIM=[5,10,20].includes(st.grid)?st.grid:5;
+function setGrid(g){st.grid=g;LIM=g;setPressed('#gridsz','g',g);const n=$('#gridNote');if(n)n.hidden=g===5;
+  T=null;bpts=[];bchk=false;bshow=false;ppPts=[];ppRes=null;tPts=[];tRes=null;renderRound();renderBuild();renderTrans()}
+$('#gridsz').onclick=e=>{const b=e.target.closest('button');if(b)setGrid(+b.dataset.g)};
+renderPartners();renderMatch();setGrid(LIM);showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
 const printReq=(()=>{try{return new URLSearchParams(location.search).get('print')}catch(e){return null}})();
 if(printReq==='partners'||printReq==='match'){showTab(printReq);preparePrint(printReq);setTimeout(()=>{try{window.print()}catch(e){}},900)}
 }

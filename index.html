@@ -126,7 +126,15 @@ table.tv th,table.tv td{border:2px solid var(--ol);padding:4px 16px;text-align:c
 table.tv th{background:var(--note2)}
 .tmap{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:2px 12px;margin:8px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
 .tmap .p{color:var(--blue);font-weight:700}.tmap .q{color:var(--berry);font-weight:700}
-@media print{@page{margin:.4in}body{background:#fff!important;color:#222}header,.tabs,.bar,.cols,.keyhead,.foot,#human,.note{display:none!important}.wrap{padding:0;max-width:none}.deck{grid-template-columns:repeat(3,1fr);gap:0;margin:0}.card,.card:nth-child(n){transform:none!important;box-shadow:none;border:1.5px dashed #888;border-radius:0;background:#fff!important;min-height:3.25in;break-inside:avoid;color:#222}.card .n{top:10px;left:10px;background:none;color:#222;border:2px solid #222}.card .eq{font-size:24px}.mc .mv{color:#A23E3E}.keygrid,.snake{break-before:page;margin-top:0}.paper{box-shadow:none}.paper::before{display:none}}
+#puzzle{display:none}
+.pzwrap{flex:0 0 100%}
+.pzkey{display:block;width:100%;max-width:360px;margin:0 auto 14px}.pzkey.wide{max-width:560px}
+.pzc{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:100%;font-family:Poppins,Arial,sans-serif;color:#222;text-align:center}
+.pzl{flex:0 0 56%;display:grid;place-items:center;height:100%;padding-right:6px;border-right:2px dashed #999}.pzl .eq{font-weight:700;white-space:nowrap}
+.pzm{flex:1 1 44%;font-size:12px;font-weight:700;color:#A23E3E;line-height:1.25}
+.pzn{position:absolute;left:0;bottom:-2px;font-size:10px;color:#777}
+.pzc .frac{font-size:.8em}
+@media print{body.print-puzzle #mdeck{display:none!important}body.print-puzzle #puzzle{display:flex!important;flex-wrap:wrap;gap:.1in .14in;justify-content:center;align-items:flex-start}.pz{break-inside:avoid}@page{margin:.4in}body{background:#fff!important;color:#222}header,.tabs,.bar,.cols,.keyhead,.foot,#human,.note{display:none!important}.wrap{padding:0;max-width:none}.deck{grid-template-columns:repeat(3,1fr);gap:0;margin:0}.card,.card:nth-child(n){transform:none!important;box-shadow:none;border:1.5px dashed #888;border-radius:0;background:#fff!important;min-height:3.25in;break-inside:avoid;color:#222}.card .n{top:10px;left:10px;background:none;color:#222;border:2px solid #222}.card .eq{font-size:24px}.mc .mv{color:#A23E3E}.keygrid,.snake{break-before:page;margin-top:0}.paper{box-shadow:none}.paper::before{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,10 +217,12 @@ table.tv th{background:var(--note2)}
       </div>
       <div class="fld">Students <span class="num"><button type="button" id="mMinus" aria-label="Fewer students">−</button><output id="msize">21</output><button type="button" id="mPlus" aria-label="More students">+</button></span></div>
       <div class="fld">Set <span class="num"><button type="button" id="mcMinus" aria-label="Previous set">−</button><output id="mcode">1</output><button type="button" id="mcPlus" aria-label="Next set">+</button></span></div>
-      <button type="button" class="btn" id="mPrint">Print cards</button>
+      <div class="fld">Print as <span class="seg" role="group" aria-label="Print as" id="mprintas"><button type="button" data-p="cards">Cards</button><button type="button" data-p="puzzle">Puzzle pieces</button></span></div>
+      <button type="button" class="btn" id="mPrint">Print</button>
     </div>
     <p class="note" id="mNote"></p>
     <div class="deck mdeck" id="mdeck"></div>
+    <div id="puzzle" aria-hidden="true"></div>
     <div class="cols">
       <div class="paper">
         <h2 class="hd">How it runs</h2>
@@ -469,7 +479,7 @@ const cardInner=c=>c.form==='tr'?`<span class="eq">${si(c.base)}</span><span cla
 window.PPL={makeSet,relation,eqHTML,si,cardInner};
 
 const st={tab:'partners',pTopic:'pp',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
-  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
+  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',mPrintAs:'cards',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('lotm')||'{}'));st.key=false;st.mKey=false}catch(e){}
 const save=()=>{try{localStorage.setItem('lotm',JSON.stringify(st))}catch(e){}};
 let SET;
@@ -769,11 +779,13 @@ function renderMatch(){
   const sorted=C.cards.slice().sort((a,b)=>a.num-b.num);
   $('#mdeck').innerHTML=sorted.map(c=>{const head=!loop&&c.i===0,tail=!loop&&c.i===C.cards.length-1;
     return`<div class="card mc" data-n="${c.num}"><span class="n">${c.num}</span>${head?'<span class="tag">Head</span>':tail?'<span class="tag">Tail</span>':''}<span class="lab">My line</span><span class="eq">${eqHTML(c)}</span><span class="mv">${tail?'You’re the tail. Wait to be found.':mvText(c.mv)}</span><span class="code">${tag}</span></div>`}).join('');
-  $('#mkey').innerHTML=C.cards.map(c=>`<span class="lk"><b>#${c.num}</b> <span class="eq">${si(c)}</span></span>${c.mv?`<span class="ar">${mvText(c.mv)} →</span>`:''}`).join('')+(loop?`<span class="lk"><b>back to #${C.cards[0].num}</b></span>`:'');
+  $('#puzzle').innerHTML=puzzleHTML(C);setPressed('#mprintas','p',st.mPrintAs);
+  $('#mkey').innerHTML=`<div class="pzwrap">${puzzleKeySVG(C)}</div>`+C.cards.map(c=>`<span class="lk"><b>#${c.num}</b> <span class="eq">${si(c)}</span></span>${c.mv?`<span class="ar">${mvText(c.mv)} →</span>`:''}`).join('')+(loop?`<span class="lk"><b>back to #${C.cards[0].num}</b></span>`:'');
   $('#mkey').hidden=!st.mKey;$('#mkeyBtn').textContent=st.mKey?'Hide the snake':'Show the snake';save();
 }
 $('#mtopic').onclick=e=>{const b=e.target.closest('button');if(b){st.mTopic=b.dataset.t;renderMatch()}};
 $('#mPrint').onclick=()=>doPrint('match');
+$('#mprintas').onclick=e=>{const b=e.target.closest('button');if(b){st.mPrintAs=b.dataset.p;renderMatch()}};
 $('#mlvl').onclick=e=>{const b=e.target.closest('button');if(b){st.mLevel=+b.dataset.l;renderMatch()}};
 $('#mshape').onclick=e=>{const b=e.target.closest('button');if(b){st.mShape=b.dataset.s;renderMatch()}};
 $('#mMinus').onclick=()=>{st.msize=Math.max(8,st.msize-1);renderMatch()};
@@ -1071,8 +1083,62 @@ function tDrawExtra(X,Y,u){return tPts.length?stuMarks(X,Y,u,tPts,primes(),tRes?
 transSvg.addEventListener('click',e=>{if(st.tStep!==1||!TR)return;const P=tapPoint(transSvg,e);if(!P)return;
   if(tPts.length>=st.tShape)return;tPts.push(P);tRes=null;renderTTry();drawTrans()});
 
+/* ---------- Find Your Match puzzle pieces ---------- */
+const PK=20; // tab radius (units: 1/100 inch)
+const f2=v=>Math.round(v*10)/10;
+function pzContent(c,tail,w,h){
+  const eq=eqHTML(c),len=eq.replace(/<[^>]+>/g,'').length,fs=len>16?12.5:len>13?14:len>10?15.5:17;
+  return`<foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="pzc"><div class="pzl"><span class="eq" style="font-size:${fs}px">${eq}</span></div><div class="pzm">${tail?'The end of the snake':mvText(c.mv).replace(/\(([^)]*)\)/g,'<span style="white-space:nowrap">($1)</span>')+' →'}</div><span class="pzn">#${c.num}</span></div></foreignObject>`}
+function ringPiece(c,n){
+  const th=2*Math.PI/n,h2=th/2,rIn=130/Math.sin(h2),rOut=rIn+180,rMid=(rIn+rOut)/2,cx=0,cy=0;
+  const P=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],a0=-Math.PI/2-h2,a1=-Math.PI/2+h2;
+  const t0=[-Math.sin(a0),Math.cos(a0)],t1=[-Math.sin(a1),Math.cos(a1)];
+  const add=(p,t,s)=>[p[0]+t[0]*s,p[1]+t[1]*s],xy=p=>`${f2(p[0])} ${f2(p[1])}`;
+  const oL=P(rOut,a0),oR=P(rOut,a1),iR=P(rIn,a1),iL=P(rIn,a0);
+  const e1=P(rMid+PK,a1),e2=P(rMid-PK,a1),l1=P(rMid-PK,a0),l2=P(rMid+PK,a0);
+  const d=`M${xy(oL)}A${f2(rOut)} ${f2(rOut)} 0 0 1 ${xy(oR)}L${xy(e1)}C${xy(add(e1,t1,PK*1.6))} ${xy(add(e2,t1,PK*1.6))} ${xy(e2)}L${xy(iR)}A${f2(rIn)} ${f2(rIn)} 0 0 0 ${xy(iL)}L${xy(l1)}C${xy(add(l1,t0,PK*1.6))} ${xy(add(l2,t0,PK*1.6))} ${xy(l2)}Z`;
+  const minX=oL[0]-8,maxX=oR[0]+PK*1.8,minY=-rOut-6,maxY=iL[1]+PK*2;
+  const W=maxX-minX,H=maxY-minY;
+  const bw=2*rIn*Math.sin(h2)-24,bTop=-rOut*Math.cos(h2)+8,bh=rOut*Math.cos(h2)-rIn-14;
+  return`<svg class="pz" width="${f2(W/100)}in" height="${f2(H/100)}in" viewBox="${f2(minX)} ${f2(minY)} ${f2(W)} ${f2(H)}"><path d="${d}" fill="#fff" stroke="#222" stroke-width="1.6"/><g transform="translate(${f2(-bw/2)} ${f2(bTop)})">${pzContent(c,false,bw,bh)}</g></svg>`}
+function snakePiece(c,kind){
+  const W=300,H=165,k=PK,m=H/2;
+  const bump=`V${m-k}C${W+k*1.6} ${m-k} ${W+k*1.6} ${m+k} ${W} ${m+k}V${H}`;
+  const notch=`V${m+k}C${k*1.6} ${m+k} ${k*1.6} ${m-k} 0 ${m-k}V0`;
+  let d,minX=-6,maxX=W+k*1.8,extra='';
+  if(kind==='head'){d=`M0 0H${W}${bump}H0C-62 ${H} -118 ${H*.78} -118 ${m}C-118 ${H*.22} -62 0 0 0Z`;minX=-160;
+    extra=`<circle cx="-58" cy="${H*.3}" r="11" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="-61" cy="${H*.3}" r="5" fill="#222"/><circle cx="-105" cy="${m-12}" r="2.6" fill="#222"/><path d="M-118 ${m}H-138M-138 ${m}L-152 ${m-9}M-138 ${m}L-152 ${m+9}" stroke="#A23E3E" stroke-width="3" fill="none" stroke-linecap="round"/><text x="-60" y="${H*.72}" text-anchor="middle" font-size="15" font-weight="700" fill="#222">HEAD</text>`}
+  else if(kind==='tail'){d=`M0 0H${W}C${W+70} 0 ${W+125} ${H*.3} ${W+158} ${H*.58}C${W+112} ${H*.82} ${W+62} ${H} ${W} ${H}H0${notch}Z`;maxX=W+166;
+    extra=`<path d="M${W+20} ${H*.12}Q${W+34} ${m} ${W+20} ${H*.9}M${W+48} ${H*.2}Q${W+62} ${m+4} ${W+50} ${H*.85}" stroke="#222" stroke-width="1.4" fill="none"/>`}
+  else d=`M0 0H${W}${bump}H0${notch}Z`;
+  let scales='';for(let x=18;x<W-10;x+=26)scales+=`<path d="M${x-9} 10q9 9 18 0M${x-9} ${H-10}q9 -9 18 0" stroke="#999" stroke-width="1.2" fill="none"/>`;
+  const Wt=maxX-minX,Ht=H+12;
+  return`<svg class="pz" width="${f2(Wt/100)}in" height="${f2(Ht/100)}in" viewBox="${minX} -6 ${f2(Wt)} ${Ht}"><path d="${d}" fill="#fff" stroke="#222" stroke-width="1.6"/>${scales}${extra}<g transform="translate(${kind==='head'?14:40} 20)">${pzContent(c,kind==='tail',W-(kind==='head'?14:40)-(kind==='tail'?14:k*2),H-40)}</g></svg>`}
+function puzzleHTML(C){
+  const n=C.cards.length,sorted=C.cards.slice().sort((a,b)=>a.num-b.num);
+  return sorted.map(c=>C.loop?ringPiece(c,n):snakePiece(c,c.i===0?'head':c.i===n-1?'tail':'body')).join('');
+}
+function puzzleKeySVG(C){
+  const n=C.cards.length;
+  if(C.loop){const R=120,r=78,cx=150,cy=150;let o='';
+    C.cards.forEach((c,i)=>{const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n,P=(rr,a)=>`${f2(cx+rr*Math.cos(a))} ${f2(cy+rr*Math.sin(a))}`;
+      o+=`<path d="M${P(R,a0)}A${R} ${R} 0 0 1 ${P(R,a1)}L${P(r,a1)}A${r} ${r} 0 0 0 ${P(r,a0)}Z" fill="${i%2?'var(--note2)':'var(--note)'}" stroke="var(--ol)" stroke-width="1.5"/>`;
+      const am=(a0+a1)/2,rm=(R+r)/2;o+=`<text x="${f2(cx+rm*Math.cos(am))}" y="${f2(cy+rm*Math.sin(am)+5)}" text-anchor="middle" font-size="${n>20?12:14}" font-weight="700" fill="var(--ink)">${c.num}</text>`});
+    return`<svg viewBox="0 0 300 300" class="pzkey" role="img" aria-label="Finished ring, card numbers in order"><text x="150" y="146" text-anchor="middle" font-size="14" fill="var(--muted)">read clockwise</text><text x="150" y="166" text-anchor="middle" font-size="14" fill="var(--muted)">from the top</text>${o}</svg>`}
+  const cols=Math.min(n,7),rows=Math.ceil(n/cols),cw=62,W=cols*cw+40,H=rows*66+34;
+  const pos=C.cards.map((c,i)=>{const row=Math.floor(i/cols),col=row%2?cols-1-(i%cols):i%cols;return[34+col*cw,40+row*66]});
+  let o=`<path d="M${pos.map(p=>p.join(' ')).join('L')}" fill="none" stroke="var(--ol)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>`;
+  C.cards.forEach((c,i)=>{const[x,y]=pos[i],end=i===0||i===n-1;
+    o+=`<rect x="${x-24}" y="${y-18}" width="48" height="36" rx="${end?18:8}" fill="${end?'var(--gold)':i%2?'var(--note2)':'var(--note)'}" stroke="var(--ol)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${end?'#fff':'var(--ink)'}">${c.num}</text>`;
+    if(end)o+=`<text x="${x}" y="${y+32}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${i===0?'head':'tail'}</text>`});
+  return`<svg viewBox="0 0 ${W} ${H}" class="pzkey wide" role="img" aria-label="Finished snake, card numbers from head to tail">${o}</svg>`;
+}
+function preparePrint(which){document.body.classList.toggle('print-puzzle',which==='match'&&st.mPrintAs==='puzzle')}
+addEventListener('beforeprint',()=>preparePrint(st.tab));
+
 /* ---------- printing ---------- */
 function doPrint(which){
+  preparePrint(which);
   let framed=true;try{framed=window.self!==window.top}catch(e){}
   if(!framed){try{window.print()}catch(e){}return}
   // Inside an embed (Google Sites, etc.) printing is usually blocked, so open the page in its own tab and print there.
@@ -1090,7 +1156,7 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');i
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 renderPartners();renderMatch();renderRound();renderBuild();renderTrans();showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
 const printReq=(()=>{try{return new URLSearchParams(location.search).get('print')}catch(e){return null}})();
-if(printReq==='partners'||printReq==='match'){showTab(printReq);setTimeout(()=>{try{window.print()}catch(e){}},900)}
+if(printReq==='partners'||printReq==='match'){showTab(printReq);preparePrint(printReq);setTimeout(()=>{try{window.print()}catch(e){}},900)}
 }
 </script>
 

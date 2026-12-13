@@ -25,3 +25,5 @@ Upload the new `index.html` (and any new PDFs) with **Add file → Upload files*
 ```
 
 Everything runs in the browser. Nothing is saved or sent anywhere except the last-used settings, which stay in each visitor's own browser.
+
+

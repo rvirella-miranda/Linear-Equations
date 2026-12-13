@@ -942,6 +942,22 @@ function slopeNote(A,B){
   if((A.v&&B.v)||(!A.v&&!B.v&&A.s.n===B.s.n&&A.s.d===B.s.d))return`Same slope (${bSlope(A)}), so the new line is <b>parallel</b> to the original.`;
   if((hv(A)&&hv(B)&&hv(A)!==hv(B))||(!A.v&&!B.v&&A.s.n*B.s.n===-A.s.d*B.s.d))return`The slope went from ${bSlope(A)} to ${bSlope(B)}: opposite reciprocals, so the new line is <b>perpendicular</b> to the original.`;
   return`The slope changed from ${bSlope(A)} to ${bSlope(B)}.`}
+const rhs=B=>builtHTML(B).replace(/^y = /,'');
+const RTIP={tr:'Add to x to move right (subtract to move left). Add to y to move up (subtract to move down).',rx:'Only y changes: every y-value becomes its opposite.',ry:'Only x changes: every x-value becomes its opposite.',ryx:'x and y trade places.',r90:'The new x is the opposite of the old y, and the new y is the old x.',r270:'The new x is the old y, and the new y is the opposite of the old x.',r180:'Both coordinates become their opposites.',d2:'Both coordinates are doubled.',dh:'Both coordinates are cut in half.'};
+function lineMoves(){
+  const names=['f','g','h'],Ls=TR.stages.map(P=>built(P[0],P[1]));
+  return TR.steps.map((s,i)=>{const F=names[i],G=names[i+1],fn=!Ls[i].v,key=Object.keys(TF).find(k=>TF[k]===s)||'tr';let eq,tip;
+    if(fn&&key==='tr'){const inner=s.a>0?`x − ${s.a}`:s.a<0?`x + ${-s.a}`:'x',outer=s.b>0?` + ${s.b}`:s.b<0?` − ${-s.b}`:'';
+      eq=`${G}(x) = ${F}(${inner})${outer}`;
+      tip=[s.a?`Inside the parentheses, <b>${inner}</b> moves the line ${Math.abs(s.a)} to the ${s.a>0?'right':'left'}. Changes inside go the opposite way of the sign.`:'',s.b?`Outside, <b>${outer.trim()}</b> moves the line ${Math.abs(s.b)} ${s.b>0?'up':'down'}.`:''].filter(Boolean).join(' ')}
+    else if(fn&&key==='rx'){eq=`${G}(x) = −${F}(x)`;tip='The negative sign <b>outside</b> makes every y-value its opposite, so the line flips over the x-axis.'}
+    else if(fn&&key==='ry'){eq=`${G}(x) = ${F}(−x)`;tip='The negative sign <b>inside</b> makes every x-value its opposite, so the line flips over the y-axis.'}
+    else{eq=s.rule;tip=`Read the arrow as “becomes.” ${RTIP[key]}`}
+    return{eq,key,s,i,fn:fn&&['tr','rx','ry'].includes(key),tip}}).map((m,_,arr)=>{
+      if(arr.length>1&&arr.some(x=>!x.fn)&&m.fn){m.eq=m.s.rule;m.tip=`Read the arrow as \u201cbecomes.\u201d ${RTIP[m.key]}`;m.fn=false}
+      m.help=`<p><b>${arr.length>1?`Step ${m.i+1} in words`:'In words'}:</b> ${m.s.txt}.</p><p>${m.tip}</p>`;return m});
+}
+let tHelp=false,tHelpKey='';
 let TR=null;const TSTEPS=3,LET='ABCD';
 function renderTrans(){
   setPressed('#ttype','t',st.tType);setPressed('#tshape','k',st.tShape);
@@ -952,14 +968,19 @@ function renderTrans(){
   const L=TR.shape.map((p,i)=>`<b>${LET[i]}</b> ${pt(p)}`).join('&emsp; ');
   const isLine=st.tShape===2;
   let h=`<p class="who">${isLine?'Rope crew':'Vertex crew'}, stand on:</p><p class="say" style="font-size:20px">${L}</p>`;
-  if(isLine&&st.tStep>=1)h+=`<p class="say">Line: <b class="eq" style="color:var(--blue)">${builtHTML(TR.L0)}</b></p>`;
+  const hk=`${st.tRound}-${st.tType}-${st.tShape}`;if(hk!==tHelpKey){tHelpKey=hk;tHelp=false}
+  const LM=isLine?lineMoves():null,useF=isLine&&!TR.L0.v&&LM.some(m=>m.fn);
+  if(isLine&&st.tStep>=1)h+=`<p class="say">Line: <b class="eq" style="color:var(--blue)">${useF?`f(x) = ${rhs(TR.L0)}`:builtHTML(TR.L0)}</b></p>`;
   if(st.tStep===0)h+=isLine?`<p class="say">Stretch the rope through A and B, past both ends. Seats: write the equation of this line.</p>`:`<p class="say">Stretch yarn around the vertices. Seats: what kind of ${st.tShape===3?'triangle':'quadrilateral'} is it?</p>`;
-  if(st.tStep>=1){h+=`<p class="who">The move:</p>`+TR.steps.map((s,i)=>`<p class="big b" style="font-size:clamp(22px,2.4vw,28px);white-space:normal">${TR.steps.length>1?`${i+1}. `:''}${s.txt}</p>`).join('');
+  if(st.tStep>=1&&isLine){h+=`<p class="who">The move${LM.length>1?'s':''}: read the equation</p>`+LM.map((m,i)=>`<p class="big b" style="font-size:clamp(24px,2.8vw,32px)">${LM.length>1?`${i+1}. `:''}<span class="eq">${m.eq}</span></p>`).join('');
+    h+=st.tStep===1?`<div class="nav"><button type="button" class="btn" id="tHelpBtn" aria-expanded="${tHelp}">${tHelp?'Hide help':'Help: say it in words'}</button></div>${tHelp?`<div class="work">${LM.map(m=>m.help).join('')}</div>`:''}`:`<div class="work">${LM.map(m=>m.help).join('')}</div>`;}
+  if(st.tStep>=1&&!isLine){h+=`<p class="who">The move:</p>`+TR.steps.map((s,i)=>`<p class="big b" style="font-size:clamp(22px,2.4vw,28px);white-space:normal">${TR.steps.length>1?`${i+1}. `:''}${s.txt}</p>`).join('');}
+  if(st.tStep>=1){
     if(st.tStep===1)h+=`<p class="say">${isLine?'Rope crew':'Vertex crew'}: walk to your new spots. Seats: write the coordinates of ${LET.slice(0,st.tShape).split('').map(c=>c+'′').join(', ')}${isLine?' and the equation of the new line':''}.</p>`}
   if(st.tStep>=2){
     h+=`<div class="tmap">${TR.shape.map((p,i)=>`<span class="p">${LET[i]} ${pt(p)}</span><span>→</span><span class="q">${LET[i]}′ ${pt(TR.image[i])}</span>`).join('')}</div>`;
-    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--berry)">${builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
-  $('#tBody').innerHTML=h;tSync();renderTTry();
+    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--berry)">${useF&&!TR.L1.v?`${'fgh'[LM.length]}(x) = ${rhs(TR.L1)}`:builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
+  $('#tBody').innerHTML=h;const hb=$('#tHelpBtn');if(hb)hb.onclick=()=>{tHelp=!tHelp;renderTrans()};tSync();renderTTry();
   $('#tDots').innerHTML=Array.from({length:TSTEPS},(_,i)=>`<i class="${i<=st.tStep?'on':''}"></i>`).join('');
   $('#tBack').disabled=st.tStep===0&&st.tRound===1;
   $('#tNext').textContent=['Give the move ▶','Reveal the image ▶','Next round ▶'][st.tStep];

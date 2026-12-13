@@ -915,8 +915,9 @@ function makeTrans(){
   const pools={tr:['tr'],rf:['rx','ry','ryx'],rot:['r90','r270','r180'],dil:['d2','dh'],mix:['tr','tr','rx','ry','ryx','r90','r270','r180','d2','dh']};
   for(let t=0;t<5000;t++){
     let kinds;
-    if(st.tType==='two'){const p=['tr','rx','ry','r90','r270','r180'];do{kinds=[p[ri(rng,6)],p[ri(rng,6)]]}while(kinds[0]===kinds[1])}
-    else{const p=pools[st.tType];kinds=[p[ri(rng,p.length)]]}
+    const lineMode=k===2;
+    if(st.tType==='two'){const p=lineMode?['tr','rx','ry','d2','dh']:['tr','rx','ry','r90','r270','r180'];do{kinds=[p[ri(rng,p.length)],p[ri(rng,p.length)]]}while(kinds[0]===kinds[1])}
+    else{const p=lineMode?pools[st.tType].filter(x=>!['r90','r270','r180'].includes(x)):pools[st.tType];kinds=[p[ri(rng,p.length)]]}
     const steps=kinds.map(n=>n==='tr'?trans(rng):TF[n]);
     const vals=kinds.includes('dh')?[-4,-2,0,2,4]:kinds.includes('d2')?[-2,-1,0,1,2]:[-4,-3,-2,-1,0,1,2,3,4];
     const P=[];while(P.length<k){const p=[vals[ri(rng,vals.length)],vals[ri(rng,vals.length)]];if(!P.some(q=>q+''===p+''))P.push(p)}
@@ -931,6 +932,7 @@ function makeTrans(){
       if(Lst.some(B=>B.v))continue;
       if(steps.some((st_,j)=>(st_===TF.ryx||st_===TF.r90||st_===TF.r270)&&Lst[j].s.n===0))continue;
       const L0=Lst[0],L1=Lst[Lst.length-1];
+      if(L0.c.d!==1||L1.c.d!==1||latt({s:L0.s,b:L0.c.n}).length<3||latt({s:L1.s,b:L1.c.n}).length<3)continue;
       if(!L0.v&&L0.c.d!==1||!L1.v&&L1.c.d!==1)continue;
       if(lineKeyB(L0)===lineKeyB(L1))continue;
       if((L0.v||L0.s.n===0)&&rng()<.7)continue;
@@ -968,6 +970,8 @@ function lineMoves(){
 let tHelp=false,tHelpKey='';
 let TR=null;const TSTEPS=3,LET='ABCD';
 function renderTrans(){
+  if(st.tShape===2&&st.tType==='rot')st.tType='tr';
+  $('#ttype [data-t=rot]').hidden=st.tShape===2;
   setPressed('#ttype','t',st.tType);setPressed('#tshape','k',st.tShape);
   TR=makeTrans();
   $('#tTitle').textContent=`Round ${st.tRound}`;
@@ -978,14 +982,15 @@ function renderTrans(){
   let h=`<p class="who">${isLine?'Rope crew':'Vertex crew'}, stand on:</p><p class="say" style="font-size:20px">${L}</p>`;
   const hk=`${st.tRound}-${st.tType}-${st.tShape}`;if(hk!==tHelpKey){tHelpKey=hk;tHelp=false}
   const LM=isLine?lineMoves():null,useF=isLine&&!TR.L0.v&&LM.some(m=>m.fn);
-  if(isLine&&st.tStep>=1)h+=`<p class="say">Line: <b class="eq" style="color:var(--blue)">${useF?`f(x) = ${rhs(TR.L0)}`:builtHTML(TR.L0)}</b></p>`;
-  if(st.tStep===0)h+=isLine?`<p class="say">Stretch the rope through A and B, past both ends. Seats: write the equation of this line.</p>`:`<p class="say">Stretch yarn around the vertices. Seats: what kind of ${st.tShape===3?'triangle':'quadrilateral'} is it?</p>`;
-  if(st.tStep>=1&&isLine){h+=`<p class="who">The move${LM.length>1?'s':''}: read the equation</p>`+LM.map((m,i)=>`<p class="big b" style="font-size:clamp(24px,2.8vw,32px)">${LM.length>1?`${i+1}. `:''}<span class="eq">${m.eq}</span></p>`).join('');
+  if(isLine)h=renderLineTrans();
+  if(false)h+=`<p class="say">Line: <b class="eq" style="color:var(--blue)">${useF?`f(x) = ${rhs(TR.L0)}`:builtHTML(TR.L0)}</b></p>`;
+  if(st.tStep===0&&!isLine)h+=isLine?`<p class="say">Stretch the rope through A and B, past both ends. Seats: write the equation of this line.</p>`:`<p class="say">Stretch yarn around the vertices. Seats: what kind of ${st.tShape===3?'triangle':'quadrilateral'} is it?</p>`;
+  if(false){h+=`<p class="who">The move${LM.length>1?'s':''}: read the equation</p>`+LM.map((m,i)=>`<p class="big b" style="font-size:clamp(24px,2.8vw,32px)">${LM.length>1?`${i+1}. `:''}<span class="eq">${m.eq}</span></p>`).join('');
     h+=st.tStep===1?`<div class="nav"><button type="button" class="btn" id="tHelpBtn" aria-expanded="${tHelp}">${tHelp?'Hide help':'Help: say it in words'}</button></div>${tHelp?`<div class="work">${LM.map(m=>m.help).join('')}</div>`:''}`:`<div class="work">${LM.map(m=>m.help).join('')}</div>`;}
   if(st.tStep>=1&&!isLine){h+=`<p class="who">The move:</p>`+TR.steps.map((s,i)=>`<p class="big b" style="font-size:clamp(22px,2.4vw,28px);white-space:normal">${TR.steps.length>1?`${i+1}. `:''}${s.txt}</p>`).join('');}
-  if(st.tStep>=1){
+  if(st.tStep>=1&&!isLine){
     if(st.tStep===1)h+=`<p class="say">${isLine?'Rope crew':'Vertex crew'}: walk to your new spots. Seats: write the coordinates of ${LET.slice(0,st.tShape).split('').map(c=>c+'′').join(', ')}${isLine?' and the equation of the new line':''}.</p>`}
-  if(st.tStep>=2){
+  if(st.tStep>=2&&!isLine){
     h+=`<div class="tmap">${TR.shape.map((p,i)=>`<span class="p">${LET[i]} ${pt(p)}</span><span>→</span><span class="q">${LET[i]}′ ${pt(TR.image[i])}</span>`).join('')}</div>`;
     h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--berry)">${useF&&!TR.L1.v?`${'fgh'[LM.length]}(x) = ${rhs(TR.L1)}`:builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
   $('#tBody').innerHTML=h;const hb=$('#tHelpBtn');if(hb)hb.onclick=()=>{tHelp=!tHelp;renderTrans()};tSync();renderTTry();
@@ -993,12 +998,13 @@ function renderTrans(){
   $('#tBack').disabled=st.tStep===0&&st.tRound===1;
   $('#tNext').textContent=['Give the move ▶','Reveal the image ▶','Next round ▶'][st.tStep];
   const c=roster((st.tRound-1)*(st.tShape+1),st.tShape+1);
-  $('#tcrew').innerHTML=TR.shape.map((_,i)=>`<b>${st.tShape===2?'Rope holder':'Vertex'} ${LET[i]}</b><span>#${c[i]}</span>`).join('')+`<b>Rule checker</b><span>#${c[st.tShape]}</span>`;
+  $('#tcrew').innerHTML=TR.shape.map((_,i)=>`<b>${st.tShape===2?'Rope holder':'Vertex '+LET[i]}</b><span>#${c[i]}</span>`).join('')+`<b>Rule checker</b><span>#${c[st.tShape]}</span>`;
   drawTrans();save();
 }
 const transSvg=$('#transSvg');
 function drawTrans(){
   const K=kit(transSvg);if(!K||!TR)return;let o=K.o;const{X,Y,u}=K;
+  if(st.tShape===2){transSvg.innerHTML=o+drawLineTrans(K);return}
   const poly=(P,col,op,dash='')=>`<polygon points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="3" stroke-dasharray="${dash}" stroke-linejoin="round"/>`;
   const labels=(P,col,pr)=>{const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
     return P.map((p,i)=>{let dx=p[0]-cx,dy=p[1]-cy;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
@@ -1094,6 +1100,7 @@ let tPts=[],tRes=null,tKey='';
 function tSync(){const k=`${st.tRound}-${st.tStep}-${st.tType}-${st.tShape}`;if(k!==tKey){const keep=tRes&&k.split('-')[0]===tKey.split('-')[0]&&st.tStep===2;tKey=k;if(!keep){tPts=[];tRes=null}}}
 const primes=()=>LET.slice(0,st.tShape).split('').map(c=>c+'′');
 function renderTTry(){
+  if(st.tShape===2)return renderLineTry();
   const box=$('#tTry');
   if(st.tStep!==1){box.innerHTML=tRes&&st.tStep===2?`<div class="try"><p class="hint">Circles show the points tapped before the reveal: green right, red not yet.</p></div>`:'';return}
   const L=primes(),next=L[tPts.length];
@@ -1109,8 +1116,53 @@ function tCheck(){
   renderTTry();drawTrans();
 }
 function tDrawExtra(X,Y,u){return tPts.length?stuMarks(X,Y,u,tPts,primes(),tRes?tRes.marks:null):''}
-transSvg.addEventListener('click',e=>{if(st.tStep!==1||!TR)return;const P=tapPoint(transSvg,e);if(!P)return;
+transSvg.addEventListener('click',e=>{if(!TR)return;
+  if(st.tShape===2){if(st.tStep>1)return;const P=tapPoint(transSvg,e);if(!P)return;const i=tPts.findIndex(p=>p+''===P+'');if(i>=0)tPts.splice(i,1);else{tPts.push(P);if(tPts.length>2)tPts.shift()}tRes=null;renderTTry();drawTrans();return}
+  if(st.tStep!==1)return;const P=tapPoint(transSvg,e);if(!P)return;
   if(tPts.length>=st.tShape)return;tPts.push(P);tRes=null;renderTTry();drawTrans()});
+
+/* ---------- Line transformations: equation in, any points out ---------- */
+const asLine=B=>({s:B.s,b:B.c.n});
+function renderLineTrans(){
+  const LM=lineMoves(),gName='fgh'[LM.length],fq=`f(x) = ${rhs(TR.L0)}`,gq=`${gName}(x) = ${rhs(TR.L1)}`;
+  let h='';
+  if(st.tStep===0)h=`<p class="who">Rope crew, build this line:</p><p class="big a">${fq}</p><p class="say">Pick <b>any</b> two whole-number points on the line, stand on them, and stretch the rope tight. Seats: write down two points that are on this line.</p>`;
+  else{h=`<p class="say">Line: <b class="eq" style="color:var(--blue)">${fq}</b></p><p class="who">The move${LM.length>1?'s':''}: read the equation</p>`+LM.map((m,i)=>`<p class="big b" style="font-size:clamp(24px,2.8vw,32px)">${LM.length>1?`${i+1}. `:''}<span class="eq">${m.eq}</span></p>`).join('');
+    if(st.tStep===1)h+=`<div class="nav"><button type="button" class="btn" id="tHelpBtn" aria-expanded="${tHelp}">${tHelp?'Hide help':'Help: say it in words'}</button></div>${tHelp?`<div class="work">${LM.map(m=>m.help).join('')}</div>`:''}<p class="say">Rope crew: pick any two points on the <b>new</b> line and move the rope there. Seats: write the new line as y = mx + b.</p>`;
+    else h+=`<p class="who">New line:</p><p class="big b">${gq}</p><div class="work">${LM.map(m=>m.help).join('')}<p>For example, ${pt(TR.shape[0])} on f moves to ${pt(TR.image[0])} on ${gName}.</p><p>${slopeNote(TR.L0,TR.L1)}</p></div>`}
+  return h;
+}
+function renderLineTry(){
+  const box=$('#tTry');
+  if(st.tStep===2){box.innerHTML=tRes?`<div class="try"><p class="hint">Circles show the points tapped before the reveal.</p></div>`:'';return}
+  const which=st.tStep===0?'the line f':`the new line ${'fgh'[TR.steps.length]}`;
+  box.innerHTML=`<div class="try"><p class="who">Try it online</p><p class="hint">Tap any two points on ${which}. Tap a point again to remove it.</p>${tRes?`<div class="res ${tRes.ok?'ok':'no'}"><p>${tRes.msg}</p></div>`:''}<div class="nav"><button type="button" class="btn primary" id="tCheck"${tPts.length<2?' disabled':''}>Check my line</button><button type="button" class="btn" id="tClear">Clear points</button></div></div>`;
+  $('#tCheck').onclick=tCheckLine;$('#tClear').onclick=()=>{tPts=[];tRes=null;renderTTry();drawTrans()};
+}
+function tCheckLine(){
+  if(tPts.length<2)return;const tgt=asLine(st.tStep===0?TR.L0:TR.L1),f=asLine(TR.L0),[p,q]=tPts,name=st.tStep===0?'f':'fgh'[TR.steps.length];
+  let ok=onLine(tgt,p)&&onLine(tgt,q),msg;
+  if(ok)msg=`<b>✓ Correct!</b> Both points are on ${name}.${st.tStep===1?' Press Reveal to see the new line.':''}`;
+  else{const B=built(p,q),bs=B.v?VERT:B.s;
+    if(st.tStep===1&&onLine(f,p)&&onLine(f,q))msg='Those points are on the original line f. Now apply the move.';
+    else if(sameS(bs,tgt.s))msg=`Right slope, but the line is in the wrong place. ${st.tStep===0?'Check where it crosses the y-axis.':'Read the move again; Help can say it in words.'}`;
+    else if(onLine(tgt,p)||onLine(tgt,q))msg='One point is on the line. Check the other one.';
+    else msg=st.tStep===0?'Not yet. Start at the y-intercept, then step out the slope.':'Not yet. Check both the slope and where the line crosses the y-axis. Help can say the move in words.'}
+  tRes={ok,marks:tPts.map(()=>ok),msg};renderTTry();drawTrans();
+}
+function drawLineTrans(K){
+  const{X,Y,u}=K;let o='';const full=(B,col,w)=>K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col,'',w);
+  if(st.tStep>=1)o+=full(TR.L0,'var(--blue)',4);
+  if(st.tStep>=2){
+    TR.steps.forEach(s=>{if(s===TF.rx||s===TF.ry||s===TF.ryx){const m=s===TF.rx?[-6.4,0,6.4,0]:s===TF.ry?[0,-6.4,0,6.4]:[-6.4,-6.4,6.4,6.4];o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}
+      if(s.g==='dil')o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--gold)"/>`});
+    o+=full(TR.L1,'var(--berry)',4);
+    const a=TR.shape[0],b=TR.image[0];
+    if(a+''!==b+'')o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="${K.arrow}"/>`;
+    o+=`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="7" fill="var(--blue)"/><circle cx="${X(b[0])}" cy="${Y(b[1])}" r="7" fill="var(--berry)"/>`;
+  }
+  return o+(tPts.length?stuMarks(X,Y,u,tPts,['1','2'],tRes?tRes.marks:null):'');
+}
 
 /* ---------- Find Your Match puzzle pieces ---------- */
 const PK=20; // tab radius (units: 1/100 inch)

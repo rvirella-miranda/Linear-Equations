@@ -910,6 +910,10 @@ const TF={
   r270:{f:([x,y])=>[y,-x],txt:'Rotate 90° clockwise about the origin',rule:`(x, y) → (y, ${MINUS}x)`,g:'rot',key:'r270'},
   r180:{f:([x,y])=>[-x,-y],txt:'Rotate 180° about the origin',rule:`(x, y) → (${MINUS}x, ${MINUS}y)`,g:'rot',key:'r180'},
   d2:dil(2,1),d3:dil(3,1),dh:dil(1,2),d13:dil(1,3),d14:dil(1,4)};
+const kTxt=(kn,kd)=>kd===1?String(kn):UF[kd];
+function vs(kn,kd){const k=kn/kd,kt=kTxt(kn,kd);return{f:([x,y])=>[x,y*k],txt:`${k>1?'Stretch':'Shrink'} vertically by a factor of ${kt}`,rule:`(x, y) \u2192 (x, ${kt}y)`,g:'str',key:'vs',kn,kd}}
+function hs(kn,kd){const k=kn/kd,kt=kTxt(kn,kd),inv=kTxt(kd,kn);return{f:([x,y])=>[x/k,y],txt:`${k>1?'Shrink':'Stretch'} horizontally by a factor of ${inv}`,rule:`(x, y) \u2192 (${inv}x, y)`,g:'str',key:'hs',kn,kd}}
+const STR={v2:vs(2,1),v3:vs(3,1),vh:vs(1,2),h2:hs(2,1),hh:hs(1,2),h13:hs(1,3)};
 const zoomZ=()=>LIM/5;
 function trans(rng){const R=Math.round(4*zoomZ());let a,b;do{a=ri(rng,2*R+1)-R;b=ri(rng,2*R+1)-R}while(Math.abs(a)+Math.abs(b)<2);
   const parts=[a?`${Math.abs(a)} ${a>0?'right':'left'}`:'',b?`${Math.abs(b)} ${b>0?'up':'down'}`:''].filter(Boolean).join(' and ');
@@ -917,7 +921,7 @@ function trans(rng){const R=Math.round(4*zoomZ());let a,b;do{a=ri(rng,2*R+1)-R;b
 function reflLine(rng,horiz){const R=Math.max(1,Math.round(3*zoomZ()));let c;do{c=ri(rng,2*R+1)-R}while(!c);
   return horiz?{f:([x,y])=>[x,2*c-y],txt:`Reflect over the line y = ${N(c)}`,rule:`(x, y) → (x, ${N(2*c)} ${MINUS} y)`,g:'rf',key:'rxk',c}
              :{f:([x,y])=>[2*c-x,y],txt:`Reflect over the line x = ${N(c)}`,rule:`(x, y) → (${N(2*c)} ${MINUS} x, y)`,g:'rf',key:'ryh',c}}
-const stepFor=(n,rng)=>n==='tr'?trans(rng):n==='rxk'?reflLine(rng,true):n==='ryh'?reflLine(rng,false):TF[n];
+const stepFor=(n,rng)=>n==='tr'?trans(rng):n==='rxk'?reflLine(rng,true):n==='ryh'?reflLine(rng,false):STR[n]||TF[n];
 function coordSet(kinds){
   const rng=(a)=>{const o=[];for(let v=-a;v<=a;v++)o.push(v);return o},mult=m=>rng(LIM).filter(v=>v%m===0);
   if(kinds.includes('d14'))return mult(4);if(kinds.includes('d13'))return mult(3);if(kinds.includes('dh'))return mult(2).filter(v=>Math.abs(v)<LIM);
@@ -935,8 +939,9 @@ const gridSalt=()=>LIM===5?'':`-g${LIM}`;
 function makeTrans(){
   const k=st.tShape,lineMode=k===2,rng=mulberry32(hashStr(`t-${st.tRound}-${st.tType}-${st.tShape}${gridSalt()}`));
   const ROT=['r90','r270','r180'],RF=['rx','ry','ryx','rxk','ryh'],DL=['d2','d3','dh','d13','d14'];
-  const pools={tr:['tr'],rf:RF,rot:ROT,dil:DL,mix:['tr'].concat(RF,ROT,DL)};
-  const pool=st.tType==='two'?(lineMode?['tr','rx','ry','rxk','ryh','d2','dh']:['tr','rx','ry','rxk','ryh','r90','r270','r180']):pools[st.tType].filter(x=>!lineMode||!ROT.includes(x));
+  const SG=lineMode?Object.keys(STR):[];
+  const pools={tr:['tr'],rf:RF,rot:ROT,dil:DL.concat(SG),mix:['tr'].concat(RF,ROT,DL,SG)};
+  const pool=st.tType==='two'?(lineMode?['tr','rx','ry','rxk','ryh','d2','dh','v2','h2']:['tr','rx','ry','rxk','ryh','r90','r270','r180']):pools[st.tType].filter(x=>!lineMode||!ROT.includes(x));
   const first=cyclePick(pool,st.tRound,`${st.tType}-${k}${gridSalt()}`);
   for(let t=0;t<8000;t++){
     const lead=t<5000?first:pool[ri(rng,pool.length)];
@@ -956,7 +961,7 @@ function makeTrans(){
     if(cur.filter((p,i)=>shape.some(q=>q+''===p+'')).length>1)continue;
     if(k===2){const Lst=stages.map(P=>built(P[0],P[1]));
       if(Lst.some(B=>B.v))continue;
-      if(steps.some((s_,j)=>['ryx','r90','r270'].includes(s_.key)&&Lst[j].s.n===0))continue;
+      if(steps.some((s_,j)=>['ryx','r90','r270','vs','hs'].includes(s_.key)&&Lst[j].s.n===0))continue;
       const L0=Lst[0],L1=Lst[Lst.length-1];
       if(L0.c.d!==1||L1.c.d!==1||latt({s:L0.s,b:L0.c.n}).length<3||latt({s:L1.s,b:L1.c.n}).length<3)continue;
       if(lineKeyB(L0)===lineKeyB(L1))continue;
@@ -991,6 +996,9 @@ function lineMoves(){
       eq=big?`${G}(x) = ${n}${F}(${fracH(1,n)}x)`:`${G}(x) = ${fracH(1,n)}${F}(${n}x)`;
       tip=big?`The <b>${n} outside</b> multiplies every y-value by ${n}, and the <b>${UF[n]||'1/'+n} inside</b> multiplies every x-value by ${n}. Together, every point ends up ${n} times as far from the origin.`
              :`The <b>${UF[n]} outside</b> divides every y-value by ${n}, and the <b>${n} inside</b> divides every x-value by ${n}. Together, every point ends up ${UF[n]} as far from the origin.`}
+    else if(key==='vs'||key==='hs'){const k=s.kn/s.kd,kH=s.kd===1?String(s.kn):fracH(1,s.kd),kt=kTxt(s.kn,s.kd);
+      if(key==='vs'){eq=`${G}(x) = ${kH}${F}(x)`;tip=`The ${kt} is <b>outside</b>, so it changes only the y-values: every y-value is multiplied by ${kt}. The x-values stay the same, so the line gets ${k>1?'steeper':'less steep'}.`}
+      else{eq=`${G}(x) = ${F}(${kH}x)`;tip=`The ${kt} is <b>inside</b>, so it changes only the x-values, and changes inside work the opposite way: every x-value is ${k>1?`divided by ${kt}`:`multiplied by ${kTxt(s.kd,s.kn)}`}. The y-values stay the same, so the line gets ${k>1?'steeper':'less steep'}.`}}
     else if(key==='ryx'){eq=`${G}(x) = ${F}${INV}(x)`;tip=`${F}${INV} is the <b>inverse</b> of ${F}: swap x and y. Swapping x and y reflects the line over the line y = x. ${invNote()}`}
     else if(key==='r90'){eq=`${G}(x) = ${F}${INV}(−x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>inside</b> then flips every x-value. Together they turn the line 90° counterclockwise about the origin. ${invNote()}`}
     else{eq=`${G}(x) = −${F}${INV}(x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>outside</b> then flips every y-value. Together they turn the line 90° clockwise about the origin. ${invNote()}`}
@@ -1004,7 +1012,7 @@ function renderTrans(){
   setPressed('#ttype','t',st.tType);setPressed('#tshape','k',st.tShape);
   TR=makeTrans();
   $('#tTitle').textContent=`Round ${st.tRound}`;
-  const g=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',rot:'Rotation',dil:'Dilation'}[TR.steps[0].g];
+  const g=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',rot:'Rotation',dil:'Dilation',str:'Stretch'}[TR.steps[0].g];
   $('#tBadge').textContent=g;
   const L=TR.shape.map((p,i)=>`<b>${LET[i]}</b> ${pt(p)}`).join('&emsp; ');
   const isLine=st.tShape===2;

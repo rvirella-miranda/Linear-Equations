@@ -927,7 +927,10 @@ function makeTrans(){
     if(!ok)continue;
     const key=a=>a.map(p=>p+'').sort().join('|');if(key(cur)===key(shape))continue;
     if(cur.filter((p,i)=>shape.some(q=>q+''===p+'')).length>1)continue;
-    if(k===2){const L0=built(shape[0],shape[1]),L1=built(cur[0],cur[1]);
+    if(k===2){const Lst=stages.map(P=>built(P[0],P[1]));
+      if(Lst.some(B=>B.v))continue;
+      if(steps.some((st_,j)=>(st_===TF.ryx||st_===TF.r90||st_===TF.r270)&&Lst[j].s.n===0))continue;
+      const L0=Lst[0],L1=Lst[Lst.length-1];
       if(!L0.v&&L0.c.d!==1||!L1.v&&L1.c.d!==1)continue;
       if(lineKeyB(L0)===lineKeyB(L1))continue;
       if((L0.v||L0.s.n===0)&&rng()<.7)continue;
@@ -945,17 +948,22 @@ function slopeNote(A,B){
 const rhs=B=>builtHTML(B).replace(/^y = /,'');
 const RTIP={tr:'Add to x to move right (subtract to move left). Add to y to move up (subtract to move down).',rx:'Only y changes: every y-value becomes its opposite.',ry:'Only x changes: every x-value becomes its opposite.',ryx:'x and y trade places.',r90:'The new x is the opposite of the old y, and the new y is the old x.',r270:'The new x is the old y, and the new y is the opposite of the old x.',r180:'Both coordinates become their opposites.',d2:'Both coordinates are doubled.',dh:'Both coordinates are cut in half.'};
 function lineMoves(){
-  const names=['f','g','h'],Ls=TR.stages.map(P=>built(P[0],P[1]));
-  return TR.steps.map((s,i)=>{const F=names[i],G=names[i+1],fn=!Ls[i].v,key=Object.keys(TF).find(k=>TF[k]===s)||'tr';let eq,tip;
-    if(fn&&key==='tr'){const inner=s.a>0?`x − ${s.a}`:s.a<0?`x + ${-s.a}`:'x',outer=s.b>0?` + ${s.b}`:s.b<0?` − ${-s.b}`:'';
+  const names=['f','g','h'],Ls=TR.stages.map(P=>built(P[0],P[1])),INV='<sup>−1</sup>';
+  const invHTML=B=>builtHTML({s:S(B.s.d*B.c.d,B.s.n*B.c.d),c:S(-B.c.n*B.s.d,B.c.d*B.s.n)}).replace(/^y = /,'');
+  return TR.steps.map((s,i)=>{const F=names[i],G=names[i+1],key=Object.keys(TF).find(k=>TF[k]===s)||'tr',Lp=Ls[i];let eq,tip;
+    const invNote=()=>`Here ${F}(x) = ${rhs(Lp)}, so ${F}${INV}(x) = ${invHTML(Lp)}.`;
+    if(key==='tr'){const inner=s.a>0?`x − ${s.a}`:s.a<0?`x + ${-s.a}`:'x',outer=s.b>0?` + ${s.b}`:s.b<0?` − ${-s.b}`:'';
       eq=`${G}(x) = ${F}(${inner})${outer}`;
       tip=[s.a?`Inside the parentheses, <b>${inner}</b> moves the line ${Math.abs(s.a)} to the ${s.a>0?'right':'left'}. Changes inside go the opposite way of the sign.`:'',s.b?`Outside, <b>${outer.trim()}</b> moves the line ${Math.abs(s.b)} ${s.b>0?'up':'down'}.`:''].filter(Boolean).join(' ')}
-    else if(fn&&key==='rx'){eq=`${G}(x) = −${F}(x)`;tip='The negative sign <b>outside</b> makes every y-value its opposite, so the line flips over the x-axis.'}
-    else if(fn&&key==='ry'){eq=`${G}(x) = ${F}(−x)`;tip='The negative sign <b>inside</b> makes every x-value its opposite, so the line flips over the y-axis.'}
-    else{eq=s.rule;tip=`Read the arrow as “becomes.” ${RTIP[key]}`}
-    return{eq,key,s,i,fn:fn&&['tr','rx','ry'].includes(key),tip}}).map((m,_,arr)=>{
-      if(arr.length>1&&arr.some(x=>!x.fn)&&m.fn){m.eq=m.s.rule;m.tip=`Read the arrow as \u201cbecomes.\u201d ${RTIP[m.key]}`;m.fn=false}
-      m.help=`<p><b>${arr.length>1?`Step ${m.i+1} in words`:'In words'}:</b> ${m.s.txt}.</p><p>${m.tip}</p>`;return m});
+    else if(key==='rx'){eq=`${G}(x) = −${F}(x)`;tip='The negative sign <b>outside</b> makes every y-value its opposite, so the line flips over the x-axis.'}
+    else if(key==='ry'){eq=`${G}(x) = ${F}(−x)`;tip='The negative sign <b>inside</b> makes every x-value its opposite, so the line flips over the y-axis.'}
+    else if(key==='r180'){eq=`${G}(x) = −${F}(−x)`;tip='Two negative signs. The one <b>inside</b> flips every x-value, and the one <b>outside</b> flips every y-value. Flipping both turns the line 180° about the origin.'}
+    else if(key==='d2'){eq=`${G}(x) = 2${F}(<span class="frac"><span>1</span><span>2</span></span>x)`;tip='The <b>2 outside</b> doubles every y-value, and the <b>½ inside</b> doubles every x-value. Together, every point ends up twice as far from the origin.'}
+    else if(key==='dh'){eq=`${G}(x) = <span class="frac"><span>1</span><span>2</span></span>${F}(2x)`;tip='The <b>½ outside</b> halves every y-value, and the <b>2 inside</b> halves every x-value. Together, every point ends up half as far from the origin.'}
+    else if(key==='ryx'){eq=`${G}(x) = ${F}${INV}(x)`;tip=`${F}${INV} is the <b>inverse</b> of ${F}: swap x and y. Swapping x and y reflects the line over the line y = x. ${invNote()}`}
+    else if(key==='r90'){eq=`${G}(x) = ${F}${INV}(−x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>inside</b> then flips every x-value. Together they turn the line 90° counterclockwise about the origin. ${invNote()}`}
+    else{eq=`${G}(x) = −${F}${INV}(x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>outside</b> then flips every y-value. Together they turn the line 90° clockwise about the origin. ${invNote()}`}
+    return{eq,key,s,i,fn:true,help:`<p><b>${TR.steps.length>1?`Step ${i+1} in words`:'In words'}:</b> ${s.txt}.</p><p>${tip}</p>`}});
 }
 let tHelp=false,tHelpKey='';
 let TR=null;const TSTEPS=3,LET='ABCD';

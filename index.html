@@ -18,9 +18,9 @@ html{-webkit-text-size-adjust:100%}
    TYPE Luckiest Guy outlined headings + Poppins
    LAYOUT tab 1 controls row then card wall then key; tab 2 plane left / round panel right, stacked on phone */
 :root{--paper:#F7F1EA;--ink:#3D3648;--muted:#6E6478;--panel:#FFFCF8;--line:#DDD3DB;--ol:#5B5168;--sh:#CFC2DD;--gl:rgba(118,142,178,.16);--gl2:rgba(118,142,178,.07);
---blue:#4F74A0;--berry:#A23E3E;--gold:#B8862C;--ok:#5F7D4F;--hfill:#B4C29C;--hstroke:#6E7C58;--tape:#7FB0DA;--note:#FFF8D9;--note2:#E9F0FA;--note3:#F6E3E6;--note4:#E6EEDD;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}}
-:root[data-theme=dark]{--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}
+--blue:#4F74A0;--berry:#A23E3E;--ans:#2E7D4A;--gold:#B8862C;--ok:#5F7D4F;--hfill:#B4C29C;--hstroke:#6E7C58;--tape:#7FB0DA;--note:#FFF8D9;--note2:#E9F0FA;--note3:#F6E3E6;--note4:#E6EEDD;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--ans:#8BD39A;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--ans:#8BD39A;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background-color:var(--paper);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;
@@ -85,13 +85,17 @@ ol.steps li{margin:6px 0}
 @media(max-width:820px){.hp{grid-template-columns:minmax(0,1fr)}}
 .fig{position:relative;aspect-ratio:1;max-height:76vh;width:100%;margin:0 auto;background:var(--panel);border:2px solid var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--sh);overflow:hidden}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;gap:2px;padding:3px;background:var(--panel);border:2px solid var(--ol);border-radius:999px;box-shadow:2px 2px 0 var(--sh)}
+.zoom button{font:inherit;font-weight:700;font-size:15px;min-width:34px;height:34px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.zoom button:hover{background:var(--note2)}
+.zoom output{font-size:12px;font-weight:600;color:var(--muted);min-width:5.5em;text-align:center;white-space:nowrap}
 .fig text{font:600 14px Poppins,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;border:2px solid currentColor}
-.badge.par{color:var(--blue)}.badge.perp{color:var(--berry)}
+.badge.par{color:var(--blue)}.badge.perp{color:var(--gold)}
 .who{font-weight:700;margin:16px 0 2px}
 .big{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.2;margin:2px 0}
-.big.a{color:var(--blue)}.big.b{color:var(--berry)}
+.big.a{color:var(--blue)}.big.b{color:var(--ans)}
 .say{margin:4px 0 0;font-size:17px}
 .work{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--panel));border-radius:0 10px 10px 0;font-size:16px}
 .work p{margin:3px 0}
@@ -125,7 +129,7 @@ table.tv{border-collapse:collapse;margin:8px 0 0;font-size:20px;font-variant-num
 table.tv th,table.tv td{border:2px solid var(--ol);padding:4px 16px;text-align:center}
 table.tv th{background:var(--note2)}
 .tmap{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:2px 12px;margin:8px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
-.tmap .p{color:var(--blue);font-weight:700}.tmap .q{color:var(--berry);font-weight:700}
+.tmap .p{color:var(--blue);font-weight:700}.tmap .q{color:var(--ans);font-weight:700}
 #puzzle{display:none}
 .pzwrap{flex:0 0 100%}
 .pzkey{display:block;width:100%;max-width:360px;margin:0 auto 14px}.pzkey.wide{max-width:560px}
@@ -249,11 +253,11 @@ table.tv th{background:var(--note2)}
         <button type="button" data-f="pp">Parallel &amp; perpendicular</button>
         <button type="button" data-f="trans">Transformations</button>
       </div>
-      <div class="fld">Grid <span class="seg" role="group" aria-label="Grid size" id="gridsz"><button type="button" data-g="5">−5 to 5</button><button type="button" data-g="10">−10 to 10</button><button type="button" data-g="20">−20 to 20</button></span></div>
+      <div class="fld">Numbers <span class="seg" role="group" aria-label="Problem number size" id="gridsz"><button type="button" data-g="5">Small</button><button type="button" data-g="10">Medium</button><button type="button" data-g="20">Large</button></span></div>
       <div class="fld">Students <span class="num"><button type="button" id="hMinus" aria-label="Fewer students">−</button><output id="hsize">21</output><button type="button" id="hPlus" aria-label="More students">+</button></span></div>
     </div>
 
-    <p class="note" id="gridNote" hidden>Bigger grids are for practicing online; your floor tape only goes from −5 to 5. Rounds use bigger numbers on bigger grids.</p>
+    <p class="note" id="gridNote" hidden>Medium and Large use bigger numbers (up to 10 or 20), so they’re for practicing online; your floor tape only goes from −5 to 5.</p>
 
     <div id="fBuild" hidden>
       <div class="bar">
@@ -271,7 +275,7 @@ table.tv th{background:var(--note2)}
         </div>
       </div>
       <div class="hp">
-        <div class="fig tap"><svg id="buildSvg" role="img" aria-label="Tap grid points where students are standing"></svg></div>
+        <div class="fig tap"><div class="zoom" data-mode="build"><button type="button" data-z="out" aria-label="Zoom out">−</button><output></output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit</button></div><svg id="buildSvg" role="img" aria-label="Tap grid points where students are standing"></svg></div>
         <div>
           <div class="paper">
             <div class="rhead"><h2 class="hd" id="bTitle">Line 1</h2><span class="badge par">Build &amp; check</span></div>
@@ -314,7 +318,7 @@ table.tv th{background:var(--note2)}
         </div>
       </div>
       <div class="hp">
-        <div class="fig tap"><svg id="transSvg" role="img" aria-label="Shape and its image on the coordinate plane"></svg></div>
+        <div class="fig tap"><div class="zoom" data-mode="trans"><button type="button" data-z="out" aria-label="Zoom out">−</button><output></output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit</button></div><svg id="transSvg" role="img" aria-label="Shape and its image on the coordinate plane"></svg></div>
         <div>
           <div class="paper">
             <div class="rhead"><h2 class="hd" id="tTitle">Round 1</h2><span class="badge perp" id="tBadge"></span></div>
@@ -348,7 +352,7 @@ table.tv th{background:var(--note2)}
       <label class="chk"><input type="checkbox" id="hv"> Include horizontal and vertical lines</label>
     </div>
     <div class="hp">
-      <div class="fig tap" id="plane"><svg id="planeSvg" role="img" aria-label="Coordinate plane for this round"></svg></div>
+      <div class="fig tap" id="plane"><div class="zoom" data-mode="pp"><button type="button" data-z="out" aria-label="Zoom out">−</button><output></output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit</button></div><svg id="planeSvg" role="img" aria-label="Coordinate plane for this round"></svg></div>
       <div>
         <div class="paper">
           <div class="rhead"><h2 class="hd" id="rTitle">Round 1</h2><span class="badge" id="rBadge"></span></div>
@@ -377,7 +381,7 @@ table.tv th{background:var(--note2)}
         <ol class="steps">
           <li>Tape an x-axis and y-axis with painter's tape, crossing in an open space.</li>
           <li>Mark tick marks from −5 to 5 on each axis, one floor tile (about 1 ft) apart. Label them with index cards.</li>
-          <li>Two ropes or yarn strands about 15 ft long, in different colors: blue for Crew A, red for Crew B.</li>
+          <li>Two ropes or yarn strands about 15 ft long, in different colors: blue for Crew A, green for Crew B.</li>
           <li>Mini whiteboards for everyone in a seat.</li>
           <li>For transformations: letter cards A, B, C, D and A′, B′, C′, D′, plus yarn to outline the shape.</li>
         </ol>
@@ -552,6 +556,11 @@ $('#key').addEventListener('mouseover',e=>{const li=e.target.closest('li[data-n]
 /* ---------- Human Coordinate Plane ---------- */
 const RS=[[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2],[3,1],[-3,1],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]];
 let LIM=5;
+const ZS=[3,4,5,6,8,10,12,15,20,25,30];
+const zov={pp:null,build:null,trans:null},zkey={pp:'',build:'',trans:''};
+function viewFor(mode,ext,key){if(zkey[mode]!==key){zkey[mode]=key;zov[mode]=null}return zov[mode]??(ZS.find(z=>z>=Math.max(5,Math.ceil(ext)))||30)}
+const extOf=pts=>pts.reduce((m,p)=>Math.max(m,Math.abs(p[0]),Math.abs(p[1])),0);
+function showZoom(mode,V){const z=document.querySelector(`.zoom[data-mode="${mode}"] output`);if(z)z.textContent=`\u2212${V} to ${V}`}
 const onLine=(L,[x,y])=>L.s.v?x===L.b:y*L.s.d===L.s.n*x+L.b*L.s.d;
 function latt(L){const o=[];for(let x=-LIM;x<=LIM;x++)for(let y=-LIM;y<=LIM;y++)if(onLine(L,[x,y]))o.push([x,y]);return o}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -617,21 +626,23 @@ const planeSvg=$('#planeSvg');
 function drawPlane(){
   if(!R)return;
   const W=planeSvg.clientWidth,H=planeSvg.clientHeight;if(!W)return;
-  const pad=30,u=(Math.min(W,H)-2*pad)/(2*LIM+2),ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=LIM+1.4;
+  const ints=[R.base,R.ans].filter(L=>!L.s.v).map(L=>[0,Math.max(-LIM,Math.min(LIM,L.b))]),V=viewFor('pp',extOf([...R.bs,...R.as,R.P,...ints]),`${st.round}-${st.mode}-${st.hv}-${LIM}`);
+  planeSvg.dataset.view=V;showZoom('pp',V);
+  const pad=30,u=(Math.min(W,H)-2*pad)/(2*V+2),ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=V+1.4;
   let o=`<defs><clipPath id="clip"><rect x="${X(-E)}" y="${Y(E)}" width="${2*E*u}" height="${2*E*u}"/></clipPath></defs>`;
-  for(let i=-LIM-1;i<=LIM+1;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
+  for(let i=-V-1;i<=V+1;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
   const tw=Math.max(8,u*.32);
-  o+=`<g opacity=".75"><rect x="${X(-LIM-.3)}" y="${oy-tw/2}" width="${(2*LIM+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(LIM+.3)}" width="${tw}" height="${(2*LIM+.6)*u}" fill="var(--tape)"/></g>`;
-  const TS=LIM>10?5:LIM>5?2:u<26?2:1;
-  for(let i=-LIM;i<=LIM;i++){if(!i||i%TS)continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
+  o+=`<g opacity=".75"><rect x="${X(-V-.3)}" y="${oy-tw/2}" width="${(2*V+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(V+.3)}" width="${tw}" height="${(2*V+.6)*u}" fill="var(--tape)"/></g>`;
+  const TS=V>12?5:V>6?2:u<26?2:1;
+  for(let i=-V;i<=V;i++){if(!i||i%TS)continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
   const full=(L,col)=>{const a=L.s.v?[X(L.b),Y(-E),X(L.b),Y(E)]:[X(-E),Y(L.s.n/L.s.d*-E+L.b),X(E),Y(L.s.n/L.s.d*E+L.b)];return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="2.5" stroke-dasharray="7 6" clip-path="url(#clip)"/>`};
   const rope=(p,q,col)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="${Math.max(5,u*.16)}" stroke-linecap="round"/>`;
   const spot=(p,col,lab)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(10,u*.32)}" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">${lab}</text>`;
   if(st.step>=1)o+=full(R.base,'var(--blue)')+rope(R.bs[0],R.bs[1],'var(--blue)');
-  if(st.step>=3){o+=full(R.ans,'var(--berry)')+rope(R.as[0],R.as[1],'var(--berry)');
+  if(st.step>=3){o+=full(R.ans,'var(--ans)')+rope(R.as[0],R.as[1],'var(--ans)');
     if(R.stair){const[p,q]=[R.P,[R.P[0]+R.stair[0],R.P[1]]],z=[q[0],R.P[1]+R.stair[1]];
       o+=`<path d="M${X(p[0])} ${Y(p[1])}H${X(q[0])}V${Y(z[1])}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/><text x="${(X(p[0])+X(q[0]))/2}" y="${Y(p[1])+(R.stair[1]>0?22:-12)}" text-anchor="middle">run ${N(R.stair[0])}</text><text x="${X(q[0])+(R.stair[0]>0?10:-10)}" y="${(Y(p[1])+Y(z[1]))/2+5}" text-anchor="${R.stair[0]>0?'start':'end'}">rise ${N(R.stair[1])}</text>`}
-    o+=spot(R.as[1],'var(--berry)','B')}
+    o+=spot(R.as[1],'var(--ans)','B')}
   if(st.step>=1)o+=spot(R.bs[0],'var(--blue)','A')+spot(R.bs[1],'var(--blue)','A');
   if(st.step>=2){const p=R.P,r=Math.max(12,u*.36);o+=`<rect x="${X(p[0])-r}" y="${Y(p[1])-r}" width="${2*r}" height="${2*r}" rx="5" fill="var(--gold)" stroke="var(--panel)" stroke-width="3" transform="rotate(45 ${X(p[0])} ${Y(p[1])})"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">P</text><text x="${X(p[0])+(R.stair&&R.stair[0]>0&&st.step>=3?-(r+8):r+8)}" y="${Y(p[1])-r}" text-anchor="${R.stair&&R.stair[0]>0&&st.step>=3?'end':'start'}">(${N(p[0])}, ${N(p[1])})</text>`}
   o+=ppDrawExtra(X,Y,u,E);
@@ -657,16 +668,17 @@ const setPressed=(sel,attr,val)=>document.querySelectorAll(sel+' button').forEac
 const roster=(start,k)=>Array.from({length:k},(_,i)=>((start+i)%st.hsize)+1);
 
 /* ---------- shared plane drawing ---------- */
-function kit(svg){
+function kit(svg,V){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
-  const pad=30,u=(Math.min(W,H)-2*pad)/(2*LIM+2),ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=LIM+1.4,id=svg.id;
+  V=V||+svg.dataset.view||LIM;svg.dataset.view=V;
+  const pad=30,u=(Math.min(W,H)-2*pad)/(2*V+2),ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u,E=V+1.4,id=svg.id;
   let o=`<defs><clipPath id="${id}c"><rect x="${X(-E)}" y="${Y(E)}" width="${2*E*u}" height="${2*E*u}"/></clipPath><marker id="${id}m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--gold)"/></marker></defs>`;
-  for(let i=-LIM-1;i<=LIM+1;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
+  for(let i=-V-1;i<=V+1;i++)o+=`<line x1="${X(i)}" y1="${Y(-E)}" x2="${X(i)}" y2="${Y(E)}" stroke="var(--line)"/><line x1="${X(-E)}" y1="${Y(i)}" x2="${X(E)}" y2="${Y(i)}" stroke="var(--line)"/>`;
   const tw=Math.max(8,u*.32);
-  o+=`<g opacity=".75"><rect x="${X(-LIM-.3)}" y="${oy-tw/2}" width="${(2*LIM+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(LIM+.3)}" width="${tw}" height="${(2*LIM+.6)*u}" fill="var(--tape)"/></g>`;
-  const TS=LIM>10?5:LIM>5?2:u<26?2:1;
-  for(let i=-LIM;i<=LIM;i++){if(!i||i%TS)continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
-  const K={W,H,u,ox,oy,X,Y,E,o,clip:`url(#${id}c)`,arrow:`url(#${id}m)`};
+  o+=`<g opacity=".75"><rect x="${X(-V-.3)}" y="${oy-tw/2}" width="${(2*V+.6)*u}" height="${tw}" fill="var(--tape)"/><rect x="${ox-tw/2}" y="${Y(V+.3)}" width="${tw}" height="${(2*V+.6)*u}" fill="var(--tape)"/></g>`;
+  const TS=V>12?5:V>6?2:u<26?2:1;
+  for(let i=-V;i<=V;i++){if(!i||i%TS)continue;o+=`<text x="${X(i)}" y="${oy+tw/2+16}" text-anchor="middle">${N(i)}</text><text x="${ox-tw/2-6}" y="${Y(i)+5}" text-anchor="end">${N(i)}</text>`}
+  const K={V,W,H,u,ox,oy,X,Y,E,o,clip:`url(#${id}c)`,arrow:`url(#${id}m)`};
   K.line=(m,c,vx,col,dash='7 6',w=2.5)=>{const a=vx!=null?[X(vx),Y(-E),X(vx),Y(E)]:[X(-E),Y(m*-E+c),X(E),Y(m*E+c)];return`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" clip-path="${K.clip}"/>`};
   K.rope=(p,q,col)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${col}" stroke-width="${Math.max(5,u*.16)}" stroke-linecap="round"/>`;
   K.spot=(p,col,lab)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(11,u*.32)}" fill="${col}" stroke="var(--panel)" stroke-width="3"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:#fff;stroke:none">${lab}</text>`;
@@ -862,8 +874,10 @@ function renderBuild(){
 }
 const buildSvg=$('#buildSvg');
 function drawBuild(){
-  const K=kit(buildSvg);if(!K||!T)return;let o=K.o;const{X,Y,u}=K;
-  for(let x=-LIM;x<=LIM;x++)for(let y=-LIM;y<=LIM;y++)o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(3,u*.08)}" fill="var(--muted)" opacity=".35"/>`;
+  if(!T)return;
+  const bext=st.bFmt==='free'?LIM:extOf([...(T.tbl||[]),...(T.s.v?[[T.b,0]]:[[0,T.b]])]);
+  const K=kit(buildSvg,viewFor('build',bext,`${st.bN}-${st.bLevel}-${st.bFmt}-${LIM}`));if(!K)return;showZoom('build',K.V);let o=K.o;const{X,Y,u}=K;
+  for(let x=-K.V;x<=K.V;x++)for(let y=-K.V;y<=K.V;y++)o+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(3,u*.08)}" fill="var(--muted)" opacity=".35"/>`;
   const good=bchk&&st.bFmt!=='free'&&bpts.length===2&&onLine(T,bpts[0])&&onLine(T,bpts[1]);
   if(st.bFmt!=='free'&&(bshow||good))o+=T.s.v?K.line(0,0,T.b,'var(--ok)','',3):K.line(T.s.n/T.s.d,T.b,null,'var(--ok)','',3);
   if(bpts.length===2){
@@ -879,7 +893,7 @@ function drawBuild(){
 buildSvg.addEventListener('click',e=>{
   const K=kit(buildSvg);if(!K)return;const r=buildSvg.getBoundingClientRect();
   const x=Math.round((e.clientX-r.left-K.ox)/K.u),y=Math.round((K.oy-(e.clientY-r.top))/K.u);
-  if(Math.abs(x)>LIM||Math.abs(y)>LIM)return;
+  if(Math.abs(x)>K.V||Math.abs(y)>K.V)return;
   const i=bpts.findIndex(p=>p[0]===x&&p[1]===y);
   if(i>=0)bpts.splice(i,1);else{bpts.push([x,y]);if(bpts.length>2)bpts.shift()}
   bchk=false;bshow=false;renderBuild();
@@ -1029,7 +1043,7 @@ function renderTrans(){
     if(st.tStep===1)h+=`<p class="say">${isLine?'Rope crew':'Vertex crew'}: walk to your new spots. Seats: write the coordinates of ${LET.slice(0,st.tShape).split('').map(c=>c+'′').join(', ')}${isLine?' and the equation of the new line':''}.</p>`}
   if(st.tStep>=2&&!isLine){
     h+=`<div class="tmap">${TR.shape.map((p,i)=>`<span class="p">${LET[i]} ${pt(p)}</span><span>→</span><span class="q">${LET[i]}′ ${pt(TR.image[i])}</span>`).join('')}</div>`;
-    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--berry)">${useF&&!TR.L1.v?`${'fgh'[LM.length]}(x) = ${rhs(TR.L1)}`:builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
+    h+=`<div class="work">${TR.steps.map((s,i)=>`<p>${TR.steps.length>1?`Step ${i+1}: `:'Rule: '}<b>${s.rule}</b></p>`).join('')}${isLine?`<p>New line: <b class="eq" style="color:var(--ans)">${useF&&!TR.L1.v?`${'fgh'[LM.length]}(x) = ${rhs(TR.L1)}`:builtHTML(TR.L1)}</b></p><p>${slopeNote(TR.L0,TR.L1)}</p>`:`<p>${TR.steps.some(s=>s.g==='dil')?'Same shape, different size: the image is <b>similar</b> to the original.':'Same size and shape: the image is <b>congruent</b> to the original.'}</p>`}</div>`}
   $('#tBody').innerHTML=h;const hb=$('#tHelpBtn');if(hb)hb.onclick=()=>{tHelp=!tHelp;renderTrans()};tSync();renderTTry();
   $('#tDots').innerHTML=Array.from({length:TSTEPS},(_,i)=>`<i class="${i<=st.tStep?'on':''}"></i>`).join('');
   $('#tBack').disabled=st.tStep===0&&st.tRound===1;
@@ -1039,8 +1053,10 @@ function renderTrans(){
   drawTrans();save();
 }
 const transSvg=$('#transSvg');
+let TV=5;
+function transExt(){const pts=TR.stages.flat();TR.steps.forEach(s=>{if(s.c!=null)pts.push([s.c,s.c])});if(TR.L0)[TR.L0,TR.L1].forEach(B=>pts.push([0,Math.max(-LIM,Math.min(LIM,B.c.n/B.c.d))]));return extOf(pts)}
 function drawTrans(){
-  const K=kit(transSvg);if(!K||!TR)return;let o=K.o;const{X,Y,u}=K;
+  if(!TR)return;const K=kit(transSvg,viewFor('trans',transExt(),`${st.tRound}-${st.tType}-${st.tShape}-${LIM}`));if(!K)return;TV=K.V;showZoom('trans',K.V);let o=K.o;const{X,Y,u}=K;
   if(st.tShape===2){transSvg.innerHTML=o+drawLineTrans(K);return}
   const poly=(P,col,op,dash='')=>`<polygon points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="3" stroke-dasharray="${dash}" stroke-linejoin="round"/>`;
   const labels=(P,col,pr)=>{const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
@@ -1058,17 +1074,17 @@ function drawTrans(){
   const fullB=(B,col)=>B.v?K.line(0,0,B.x,col):K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col);
   if(st.tShape===2)o+=fullB(TR.L0,'var(--blue)')+K.rope(TR.shape[0],TR.shape[1],'var(--blue)');else o+=poly(TR.shape,'var(--blue)',.16);
   if(st.tStep>=2){
-    if(st.tShape===2)o+=fullB(TR.L1,'var(--berry)')+K.rope(TR.image[0],TR.image[1],'var(--berry)');else o+=poly(TR.image,'var(--berry)',.16);
+    if(st.tShape===2)o+=fullB(TR.L1,'var(--ans)')+K.rope(TR.image[0],TR.image[1],'var(--ans)');else o+=poly(TR.image,'var(--ans)',.16);
     TR.steps.forEach((s,i)=>{if(s.g==='tr')TR.stages[i].forEach((p,j)=>{const q=TR.stages[i+1][j],len=Math.hypot(q[0]-p[0],q[1]-p[1])*u,sh=Math.min(.25,14/len);
       const a=[p[0]+(q[0]-p[0])*sh,p[1]+(q[1]-p[1])*sh],b=[q[0]-(q[0]-p[0])*sh,q[1]-(q[1]-p[1])*sh];
       o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="${K.arrow}"/>`})});
-    o+=labels(TR.image,'var(--berry)','′');
+    o+=labels(TR.image,'var(--ans)','′');
   }
   o+=labels(TR.shape,'var(--blue)','');
   o+=tDrawExtra(X,Y,u);
   transSvg.innerHTML=o;
 }
-const E=()=>LIM+1.4;
+const E=()=>TV+1.4;
 function tStep(d){st.tStep+=d;if(st.tStep>=TSTEPS){st.tRound++;st.tStep=0}if(st.tStep<0){if(st.tRound>1){st.tRound--;st.tStep=TSTEPS-1}else st.tStep=0}renderTrans()}
 $('#tNext').onclick=()=>tStep(1);$('#tBack').onclick=()=>tStep(-1);$('#tNew').onclick=()=>{st.tRound++;st.tStep=0;renderTrans()};
 $('#ttype').onclick=e=>{const b=e.target.closest('button');if(b){st.tType=b.dataset.t;st.tStep=0;renderTrans()}};
@@ -1093,7 +1109,7 @@ const sameS=(a,b)=>a.v?!!b.v:!b.v&&a.n===b.n&&a.d===b.d;
 const collinear=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])===0;
 function tapPoint(svg,e){const K=kit(svg);if(!K)return null;const r=svg.getBoundingClientRect();
   const x=Math.round((e.clientX-r.left-K.ox)/K.u),y=Math.round((K.oy-(e.clientY-r.top))/K.u);
-  return Math.abs(x)>LIM||Math.abs(y)>LIM?null:[x,y]}
+  return Math.abs(x)>K.V||Math.abs(y)>K.V?null:[x,y]}
 function stuMarks(X,Y,u,pts,labels,states){return pts.map((p,i)=>{const col=states?(states[i]?'var(--ok)':'var(--berry)'):'var(--gold)';
   return`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(11,u*.3)}" fill="var(--panel)" fill-opacity=".85" stroke="${col}" stroke-width="4"/><text x="${X(p[0])}" y="${Y(p[1])+5}" text-anchor="middle" style="fill:${col};font-weight:700">${labels[i]}</text>`}).join('')}
 let ppPts=[],ppRes=null,ppKey='';
@@ -1193,10 +1209,10 @@ function drawLineTrans(K){
   if(st.tStep>=2){
     TR.steps.forEach(s=>{if(s.g==='rf'){const e=E(),m=s.key==='rx'?[-e,0,e,0]:s.key==='ry'?[0,-e,0,e]:s.key==='rxk'?[-e,s.c,e,s.c]:s.key==='ryh'?[s.c,-e,s.c,e]:[-e,-e,e,e];o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}
       if(s.g==='dil')o+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="var(--gold)"/>`});
-    o+=full(TR.L1,'var(--berry)',4);
+    o+=full(TR.L1,'var(--ans)',4);
     const a=TR.shape[0],b=TR.image[0];
     if(a+''!==b+'')o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="${K.arrow}"/>`;
-    o+=`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="7" fill="var(--blue)"/><circle cx="${X(b[0])}" cy="${Y(b[1])}" r="7" fill="var(--berry)"/>`;
+    o+=`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="7" fill="var(--blue)"/><circle cx="${X(b[0])}" cy="${Y(b[1])}" r="7" fill="var(--ans)"/>`;
   }
   return o+(tPts.length?stuMarks(X,Y,u,tPts,['1','2'],tRes?tRes.marks:null):'');
 }
@@ -1275,6 +1291,11 @@ addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 LIM=[5,10,20].includes(st.grid)?st.grid:5;
 function setGrid(g){st.grid=g;LIM=g;setPressed('#gridsz','g',g);const n=$('#gridNote');if(n)n.hidden=g===5;
   T=null;bpts=[];bchk=false;bshow=false;ppPts=[];ppRes=null;tPts=[];tRes=null;renderRound();renderBuild();renderTrans()}
+document.querySelectorAll('.zoom').forEach(z=>z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  const m=z.dataset.mode,svg={pp:planeSvg,build:buildSvg,trans:transSvg}[m],cur=+svg.dataset.view||5;
+  const bigger=ZS.find(v=>v>cur)||ZS[ZS.length-1],smaller=[...ZS].reverse().find(v=>v<cur)||ZS[0];
+  zov[m]=b.dataset.z==='fit'?null:b.dataset.z==='out'?bigger:smaller;
+  ({pp:drawPlane,build:drawBuild,trans:drawTrans})[m]()}));
 $('#gridsz').onclick=e=>{const b=e.target.closest('button');if(b)setGrid(+b.dataset.g)};
 renderPartners();renderMatch();setGrid(LIM);showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
 const printReq=(()=>{try{return new URLSearchParams(location.search).get('print')}catch(e){return null}})();

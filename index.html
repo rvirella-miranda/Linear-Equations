@@ -119,6 +119,14 @@ ol.steps li{margin:6px 0}
 .snake .lk{padding:6px 12px;border:2px solid var(--ol);border-radius:999px;background:var(--note);font-size:15px;white-space:nowrap}
 .snake .ar{font-size:13px;font-weight:700;color:var(--berry);white-space:nowrap}
 .fig.tap svg{cursor:pointer}
+.fbl{list-style:none;margin:6px 0 0;padding:0}
+.fbl li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.fbsw{width:14px;height:14px;border-radius:4px;flex:none}
+.fbs{color:var(--muted);font-size:14px}
+.fbx{margin-left:auto;font:inherit;font-weight:700;font-size:16px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.fbp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fbchip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:2px solid var(--line);border-radius:999px;font-size:15px}
+.fbchip .fbx{width:26px;height:26px;font-size:14px;margin-left:2px}
 .try{margin-top:16px;padding-top:12px;border-top:2px dashed var(--line)}
 .try .who{margin-top:0}
 .res{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:2px solid var(--ol);font-size:16px}
@@ -252,6 +260,7 @@ table.tv th{background:var(--note2)}
         <button type="button" data-f="build">Build &amp; check</button>
         <button type="button" data-f="pp">Parallel &amp; perpendicular</button>
         <button type="button" data-f="trans">Transformations</button>
+        <button type="button" data-f="free">Free build</button>
       </div>
       <div class="fld">Numbers <span class="seg" role="group" aria-label="Problem number size" id="gridsz"><button type="button" data-g="5">Small</button><button type="button" data-g="10">Medium</button><button type="button" data-g="20">Large</button></span></div>
       <div class="fld">Students <span class="num"><button type="button" id="hMinus" aria-label="Fewer students">−</button><output id="hsize">21</output><button type="button" id="hPlus" aria-label="More students">+</button></span></div>
@@ -271,7 +280,6 @@ table.tv th{background:var(--note2)}
           <button type="button" data-f="eq">Equation</button>
           <button type="button" data-f="table">Table</button>
           <button type="button" data-f="words">Words</button>
-          <button type="button" data-f="free">Free build</button>
         </div>
       </div>
       <div class="hp">
@@ -337,6 +345,33 @@ table.tv th{background:var(--note2)}
             <h2 class="hd">Floor crew this round</h2>
             <div class="crew" id="tcrew"></div>
             <p class="note">Each crew member holds a letter card. For a line, two students stretch the rope through A and B; for a shape, stretch yarn between the vertices. Everyone in a seat writes the new coordinates before the reveal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fFree" hidden>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Tool" id="fbTool">
+          <button type="button" data-t="point">Plot points</button>
+          <button type="button" data-t="line">Draw lines</button>
+          <button type="button" data-t="erase">Erase</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="fbEq"> Show equations</label>
+        <label class="chk"><input type="checkbox" id="fbXY"> Show coordinates</label>
+        <label class="chk"><input type="checkbox" id="fbExt"> Extend lines</label>
+      </div>
+      <div class="hp">
+        <div class="fig tap"><div class="zoom" data-mode="free"><button type="button" data-z="out" aria-label="Zoom out">−</button><output></output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit</button></div><svg id="freeSvg" role="img" aria-label="Free build coordinate plane"></svg></div>
+        <div>
+          <div class="paper">
+            <div class="rhead"><h2 class="hd">Free build</h2><span class="badge par" id="fbCount"></span></div>
+            <p class="hint" id="fbHint"></p>
+            <div id="fbList"></div>
+            <div class="nav">
+              <button type="button" class="btn" id="fbUndo">Undo</button>
+              <button type="button" class="btn" id="fbClear">Clear all</button>
+            </div>
           </div>
         </div>
       </div>
@@ -557,7 +592,7 @@ $('#key').addEventListener('mouseover',e=>{const li=e.target.closest('li[data-n]
 const RS=[[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2],[3,1],[-3,1],[1,3],[-1,3],[2,3],[-2,3],[3,2],[-3,2]];
 let LIM=5;
 const ZS=[3,4,5,6,8,10,12,15,20,25,30];
-const zov={pp:null,build:null,trans:null},zkey={pp:'',build:'',trans:''};
+const zov={pp:null,build:null,trans:null,free:null},zkey={pp:'',build:'',trans:'',free:''};
 function viewFor(mode,ext,key){if(zkey[mode]!==key){zkey[mode]=key;zov[mode]=null}return zov[mode]??(ZS.find(z=>z>=Math.max(5,Math.ceil(ext)))||30)}
 const extOf=pts=>pts.reduce((m,p)=>Math.max(m,Math.abs(p[0]),Math.abs(p[1])),0);
 function showZoom(mode,V){const z=document.querySelector(`.zoom[data-mode="${mode}"] output`);if(z)z.textContent=`\u2212${V} to ${V}`}
@@ -1095,11 +1130,12 @@ const tRO=new ResizeObserver(drawTrans);tRO.observe(transSvg);
 const HOW={
   build:['<b>Clue:</b> project the clue. The rope holders decide where to stand; seats can coach.','<b>Build:</b> two rope holders stand on whole-number points and stretch the rope tight.','<b>Vote:</b> seats show thumbs up or down: is it the line?','<b>Check:</b> tap the two spots on the grid and press Check. The page names the line they built and says what to fix.'],
   pp:['<b>Build:</b> Crew A finds two whole-number points on their line and stretches the rope between them.','<b>Check:</b> reveal Crew A’s line. The slope walker steps rise and run to prove the slope.','<b>Challenge:</b> the point person stands on P. Crew B builds the parallel or perpendicular line through P while seats write its equation.','<b>Reveal:</b> show Crew B’s line, the slope staircase and the equation.'],
+  free:['<b>Plot:</b> call out points and have students stand on them, or let a student tap them in.','<b>Connect:</b> choose Draw lines and tap two points. Each new line gets its own color.','<b>Talk:</b> turn on Show equations to see each line\u2019s equation and slope, plus which lines are parallel or perpendicular.','<b>Challenge:</b> hide the equations and have seats write each line\u2019s equation, then turn them on to check.'],
   trans:['<b>Build:</b> the vertex crew stands on the vertices and stretches yarn to outline the shape.','<b>Move:</b> project the move. The crew walks to the image spots while seats write the new coordinates.','<b>Reveal:</b> compare where they’re standing to the image, the coordinate table and the rule.','<b>Ask:</b> did the shape change size? Did it flip? Which way do the letters go around now?']};
-function showFloor(f){st.floor=['build','pp','trans'].includes(f)?f:'build';setPressed('#floor','f',st.floor);
-  $('#fBuild').hidden=st.floor!=='build';$('#fPP').hidden=st.floor!=='pp';$('#fTrans').hidden=st.floor!=='trans';
+function showFloor(f){st.floor=['build','pp','trans','free'].includes(f)?f:'build';setPressed('#floor','f',st.floor);
+  $('#fBuild').hidden=st.floor!=='build';$('#fPP').hidden=st.floor!=='pp';$('#fTrans').hidden=st.floor!=='trans';$('#fFree').hidden=st.floor!=='free';
   $('#howRun').innerHTML=HOW[st.floor].map(x=>`<li>${x}</li>`).join('');
-  requestAnimationFrame(()=>{drawPlane();drawBuild();drawTrans()});save()}
+  requestAnimationFrame(()=>{drawPlane();drawBuild();drawTrans();drawFree()});save()}
 $('#floor').onclick=e=>{const b=e.target.closest('button');if(b)showFloor(b.dataset.f)};
 $('#hMinus').onclick=()=>{st.hsize=Math.max(8,st.hsize-1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
 $('#hPlus').onclick=()=>{st.hsize=Math.min(40,st.hsize+1);$('#hsize').textContent=st.hsize;renderRound();renderBuild();renderTrans()};
@@ -1217,6 +1253,76 @@ function drawLineTrans(K){
   return o+(tPts.length?stuMarks(X,Y,u,tPts,['1','2'],tRes?tRes.marks:null):'');
 }
 
+/* ---------- Free build ---------- */
+const FBC=['#2F6DB5','#2E8B57','#8A4FBF','#E07B1F','#1A9AA0','#C2408A','#8B5A2B','#C9A227','#D2453B','#5B6B7F'];
+const FBN=['blue','green','purple','orange','teal','pink','brown','gold','red','slate'];
+const fbDef=()=>({pts:[],lines:[],cn:0,tool:'point',eq:true,xy:true,ext:true});
+let fb=(()=>{const d=fbDef();try{if(st.fb&&Array.isArray(st.fb.pts))return Object.assign(d,st.fb)}catch(e){}return d})();
+let fbPend=null,fbHist=[];
+const freeSvg=$('#freeSvg');
+const fbSave=()=>{st.fb=fb;save()};
+const fbPush=()=>{fbHist.push(JSON.stringify({pts:fb.pts,lines:fb.lines,cn:fb.cn}));if(fbHist.length>60)fbHist.shift()};
+const ptLetter=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+function fbRelations(){
+  const out=[],L=fb.lines.map(l=>built(l.p,l.q)),nm=i=>`Line ${i+1}`;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];
+    const sa=a.v?VERT:a.s,sb=b.v?VERT:b.s;
+    if(lineKeyB(a)===lineKeyB(b))out.push(`${nm(i)} and ${nm(j)} are the <b>same line</b>.`);
+    else if(sameS(sa,sb))out.push(`${nm(i)} ∥ ${nm(j)}: <b>parallel</b> (same slope).`);
+    else if(sameS(sa,perp(sb)))out.push(`${nm(i)} ⟂ ${nm(j)}: <b>perpendicular</b> (opposite reciprocal slopes).`)}
+  return out;
+}
+function renderFree(){
+  setPressed('#fbTool','t',fb.tool);$('#fbEq').checked=fb.eq;$('#fbXY').checked=fb.xy;$('#fbExt').checked=fb.ext;
+  $('#fbCount').textContent=`${fb.pts.length} point${fb.pts.length===1?'':'s'} · ${fb.lines.length} line${fb.lines.length===1?'':'s'}`;
+  $('#fbHint').innerHTML={point:'Tap the grid to plot a point. Tap a point again to remove it.',line:fbPend?`First point ${pt(fbPend)} chosen. Tap a second point to draw the line, or tap the same point to cancel.`:'Tap two points on the grid to draw a line through them. Each new line gets its own color.',erase:'Tap a point or a line to erase it.'}[fb.tool];
+  let h='';
+  if(fb.lines.length){h+=`<p class="who">Lines</p><ul class="fbl">`+fb.lines.map((l,i)=>{const B=built(l.p,l.q),col=FBC[l.c%FBC.length];
+    const desc=fb.eq?`<span class="eq">${builtHTML(B)}</span><span class="fbs">slope ${B.v?'undefined':slopeHTML(B.s)}</span>`:`<span>through ${pt(l.p)} and ${pt(l.q)}</span>`;
+    return`<li><span class="fbsw" style="background:${col}"></span><b style="color:${col}">Line ${i+1}</b> ${desc}<button type="button" class="fbx" data-l="${i}" aria-label="Erase line ${i+1}">×</button></li>`}).join('')+`</ul>`;
+    const rel=fbRelations();if(rel.length)h+=`<div class="work">${rel.map(r=>`<p>${r}</p>`).join('')}</div>`}
+  if(fb.pts.length)h+=`<p class="who">Points</p><div class="fbp">`+fb.pts.map((p,i)=>`<span class="fbchip"><b>${ptLetter(i)}</b> ${pt(p)}<button type="button" class="fbx" data-p="${i}" aria-label="Erase point ${ptLetter(i)}">×</button></span>`).join('')+`</div>`;
+  if(!fb.lines.length&&!fb.pts.length)h=`<p class="say">Nothing here yet. Choose <b>Plot points</b> or <b>Draw lines</b>, then tap the grid.</p>`;
+  $('#fbList').innerHTML=h;$('#fbUndo').disabled=!fbHist.length;
+  drawFree();fbSave();
+}
+function drawFree(){
+  const all=fb.pts.concat(...fb.lines.map(l=>[l.p,l.q]));
+  const K=kit(freeSvg,viewFor('free',extOf(all),'free'));if(!K)return;showZoom('free',K.V);
+  let o=K.o;const{X,Y,u}=K;
+  fb.lines.forEach((l,i)=>{const B=built(l.p,l.q),col=FBC[l.c%FBC.length];
+    if(fb.ext)o+=B.v?K.line(0,0,B.x,col,'',3.5):K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col,'',3.5);
+    else o+=`<line x1="${X(l.p[0])}" y1="${Y(l.p[1])}" x2="${X(l.q[0])}" y2="${Y(l.q[1])}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`;
+    [l.p,l.q].forEach(p=>o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(4,u*.12)}" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`)});
+  fb.pts.forEach((p,i)=>{o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(6,u*.17)}" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/><text x="${X(p[0])+10}" y="${Y(p[1])-10}">${ptLetter(i)}${fb.xy?` ${pt(p)}`:''}</text>`});
+  if(fb.xy)fb.lines.forEach(l=>[l.p,l.q].forEach(p=>{if(!fb.pts.some(q=>q+''===p+''))o+=`<text x="${X(p[0])+8}" y="${Y(p[1])+18}" style="font-size:12px">${pt(p)}</text>`}));
+  if(fbPend)o+=`<circle cx="${X(fbPend[0])}" cy="${Y(fbPend[1])}" r="${Math.max(10,u*.3)}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-dasharray="4 4"/>`;
+  freeSvg.innerHTML=o;
+}
+function fbRaw(e){const K=kit(freeSvg);if(!K)return null;const r=freeSvg.getBoundingClientRect();return[(e.clientX-r.left-K.ox)/K.u,(K.oy-(e.clientY-r.top))/K.u]}
+freeSvg.addEventListener('click',e=>{
+  if(fb.tool==='erase'){const q=fbRaw(e);if(!q)return;
+    const pi=fb.pts.findIndex(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<.45);
+    if(pi>=0){fbPush();fb.pts.splice(pi,1);return renderFree()}
+    let best=-1,bd=.35;fb.lines.forEach((l,i)=>{const dx=l.q[0]-l.p[0],dy=l.q[1]-l.p[1],len=Math.hypot(dx,dy);let d=Math.abs(dy*(q[0]-l.p[0])-dx*(q[1]-l.p[1]))/len;
+      if(!fb.ext){const t=((q[0]-l.p[0])*dx+(q[1]-l.p[1])*dy)/(len*len);if(t<-.05||t>1.05)d=9}if(d<bd){bd=d;best=i}});
+    if(best>=0){fbPush();fb.lines.splice(best,1)}return renderFree()}
+  const P=tapPoint(freeSvg,e);if(!P)return;
+  if(fb.tool==='point'){fbPush();const i=fb.pts.findIndex(p=>p+''===P+'');if(i>=0)fb.pts.splice(i,1);else fb.pts.push(P);return renderFree()}
+  if(!fbPend){fbPend=P;return renderFree()}
+  if(fbPend+''===P+''){fbPend=null;return renderFree()}
+  fbPush();fb.lines.push({p:fbPend,q:P,c:fb.cn++});fbPend=null;renderFree();
+});
+$('#fbList').addEventListener('click',e=>{const b=e.target.closest('.fbx');if(!b)return;fbPush();
+  if(b.dataset.l!=null)fb.lines.splice(+b.dataset.l,1);else fb.pts.splice(+b.dataset.p,1);renderFree()});
+$('#fbTool').onclick=e=>{const b=e.target.closest('button');if(b){fb.tool=b.dataset.t;fbPend=null;renderFree()}};
+$('#fbEq').onchange=e=>{fb.eq=e.target.checked;renderFree()};
+$('#fbXY').onchange=e=>{fb.xy=e.target.checked;renderFree()};
+$('#fbExt').onchange=e=>{fb.ext=e.target.checked;renderFree()};
+$('#fbUndo').onclick=()=>{const s=fbHist.pop();if(!s)return;Object.assign(fb,JSON.parse(s));fbPend=null;renderFree()};
+$('#fbClear').onclick=()=>{if(!fb.pts.length&&!fb.lines.length)return;fbPush();fb.pts=[];fb.lines=[];fb.cn=0;fbPend=null;renderFree()};
+const fRO=new ResizeObserver(drawFree);fRO.observe(freeSvg);
+
 /* ---------- Find Your Match puzzle pieces ---------- */
 const PK=20; // tab radius (units: 1/100 inch)
 const f2=v=>Math.round(v*10)/10;
@@ -1292,12 +1398,13 @@ LIM=[5,10,20].includes(st.grid)?st.grid:5;
 function setGrid(g){st.grid=g;LIM=g;setPressed('#gridsz','g',g);const n=$('#gridNote');if(n)n.hidden=g===5;
   T=null;bpts=[];bchk=false;bshow=false;ppPts=[];ppRes=null;tPts=[];tRes=null;renderRound();renderBuild();renderTrans()}
 document.querySelectorAll('.zoom').forEach(z=>z.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
-  const m=z.dataset.mode,svg={pp:planeSvg,build:buildSvg,trans:transSvg}[m],cur=+svg.dataset.view||5;
+  const m=z.dataset.mode,svg={pp:planeSvg,build:buildSvg,trans:transSvg,free:freeSvg}[m],cur=+svg.dataset.view||5;
   const bigger=ZS.find(v=>v>cur)||ZS[ZS.length-1],smaller=[...ZS].reverse().find(v=>v<cur)||ZS[0];
   zov[m]=b.dataset.z==='fit'?null:b.dataset.z==='out'?bigger:smaller;
-  ({pp:drawPlane,build:drawBuild,trans:drawTrans})[m]()}));
+  ({pp:drawPlane,build:drawBuild,trans:drawTrans,free:drawFree})[m]()}));
 $('#gridsz').onclick=e=>{const b=e.target.closest('button');if(b)setGrid(+b.dataset.g)};
-renderPartners();renderMatch();setGrid(LIM);showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
+if(st.bFmt==='free')st.bFmt='mix';
+renderPartners();renderMatch();setGrid(LIM);renderFree();showFloor(st.floor);showTab(location.hash.slice(1)||st.tab);
 const printReq=(()=>{try{return new URLSearchParams(location.search).get('print')}catch(e){return null}})();
 if(printReq==='partners'||printReq==='match'){showTab(printReq);preparePrint(printReq);setTimeout(()=>{try{window.print()}catch(e){}},900)}
 }

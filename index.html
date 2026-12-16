@@ -23,6 +23,7 @@ html{-webkit-text-size-adjust:100%}
 :root[data-theme=dark]{--paper:#221E28;--ink:#EEE7F3;--muted:#B6ACC0;--panel:#2C2834;--line:#463F51;--ol:#8D82A0;--sh:#15121A;--gl:rgba(170,180,210,.09);--gl2:rgba(170,180,210,.04);--blue:#9DBADB;--berry:#E58A85;--ans:#8BD39A;--gold:#E2B76E;--ok:#A9C79A;--hfill:#C9D5B3;--hstroke:#5C6948;--tape:#4D7DA6;--note:#3A3626;--note2:#2B3442;--note3:#3E2D31;--note4:#2F3828;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 body{margin:0;background-color:var(--paper);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;
 background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px),linear-gradient(var(--gl2) 1px,transparent 1px),linear-gradient(90deg,var(--gl2) 1px,transparent 1px);background-size:112px 112px,112px 112px,28px 28px,28px 28px}
 .wrap{max-width:1240px;margin:0 auto;padding-block:22px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -318,13 +319,15 @@ table.tv th{background:var(--note2)}
           <button type="button" data-t="dil">Dilations</button>
           <button type="button" data-t="mix">Mixed</button>
           <button type="button" data-t="two">Two-step</button>
+          <button type="button" data-t="combo">Combined</button>
         </div>
         <div class="seg" role="group" aria-label="Shape" id="tshape">
           <button type="button" data-k="2">Line</button>
+          <button type="button" data-k="5">Function</button>
           <button type="button" data-k="3">Triangle</button>
           <button type="button" data-k="4">Quadrilateral</button>
         </div>
-        <div class="seg" role="group" aria-label="Start from" id="tstart"><button type="button" data-p="1">Parent f(x) = x</button><button type="button" data-p="0">Any line</button></div>
+        <div class="seg" role="group" aria-label="Parent function" id="tstart"><button type="button" data-p="lin">f(x) = x</button><button type="button" data-p="abs">f(x) = |x|</button><button type="button" data-p="quad">f(x) = x²</button><button type="button" data-p="exp">f(x) = 2ˣ</button></div>
       </div>
       <div class="hp">
         <div class="fig tap"><div class="zoom" data-mode="trans"><button type="button" data-z="out" aria-label="Zoom out">−</button><output></output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit</button></div><svg id="transSvg" role="img" aria-label="Shape and its image on the coordinate plane"></svg></div>
@@ -345,7 +348,7 @@ table.tv th{background:var(--note2)}
           <div class="paper purple" style="margin-top:28px">
             <h2 class="hd">Floor crew this round</h2>
             <div class="crew" id="tcrew"></div>
-            <p class="note">Each crew member holds a letter card. For a line, two students stretch the rope through A and B; for a shape, stretch yarn between the vertices. Everyone in a seat writes the new coordinates before the reveal.</p>
+            <p class="note">Each crew member holds a letter card. For a line, two students stretch the rope through A and B; for a shape, stretch yarn between the vertices; for a function, the point crew stands on whole-number points of the graph. Everyone in a seat writes the new coordinates before the reveal.</p>
           </div>
         </div>
       </div>
@@ -522,7 +525,7 @@ const cardInner=c=>c.form==='tr'?`<span class="eq">${si(c.base)}</span><span cla
 window.PPL={makeSet,relation,eqHTML,si,cardInner};
 
 const st={tab:'partners',pTopic:'pp',level:1,size:21,code:1,key:false,mode:'mix',hv:false,round:1,step:0,hsize:21,
-  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',mPrintAs:'cards',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0,grid:5,tParent:0};
+  gsize:3,mTopic:'tr',mLevel:1,mShape:'loop',mPrintAs:'cards',msize:21,mcode:1,mKey:false,floor:'build',bLevel:2,bFmt:'mix',bN:1,tType:'tr',tShape:3,tRound:1,tStep:0,grid:5,tParent:0,tParentFn:'lin'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('lotm')||'{}'));st.key=false;st.mKey=false}catch(e){}
 const save=()=>{try{localStorage.setItem('lotm',JSON.stringify(st))}catch(e){}};
 let SET;
@@ -934,7 +937,7 @@ buildSvg.addEventListener('click',e=>{
   if(i>=0)bpts.splice(i,1);else{bpts.push([x,y]);if(bpts.length>2)bpts.shift()}
   bchk=false;bshow=false;renderBuild();
 });
-$('#bCheck').onclick=()=>{if(bpts.length===2&&!(bpts[0][0]===bpts[1][0]&&bpts[0][1]===bpts[1][1])){bchk=true;renderBuild()}};
+$('#bCheck').onclick=()=>{if(bpts.length===2&&!(bpts[0][0]===bpts[1][0]&&bpts[0][1]===bpts[1][1])){bchk=true;renderBuild();if(onLine(T,bpts[0])&&onLine(T,bpts[1]))confetti()}};
 $('#bClear').onclick=()=>{bpts=[];bchk=false;bshow=false;renderBuild()};
 const newLine=()=>{T=null;bpts=[];bchk=false;bshow=false;renderBuild()};
 $('#bNew').onclick=()=>{st.bN++;newLine()};
@@ -971,7 +974,7 @@ function trans(rng){const R=Math.round(4*zoomZ());let a,b;do{a=ri(rng,2*R+1)-R;b
 function reflLine(rng,horiz){const R=Math.max(1,Math.round(3*zoomZ()));let c;do{c=ri(rng,2*R+1)-R}while(!c);
   return horiz?{f:([x,y])=>[x,2*c-y],txt:`Reflect over the line y = ${N(c)}`,rule:`(x, y) → (x, ${N(2*c)} ${MINUS} y)`,g:'rf',key:'rxk',c}
              :{f:([x,y])=>[2*c-x,y],txt:`Reflect over the line x = ${N(c)}`,rule:`(x, y) → (${N(2*c)} ${MINUS} x, y)`,g:'rf',key:'ryh',c}}
-const stepFor=(n,rng)=>n==='tr'?trans(rng):n==='rxk'?reflLine(rng,true):n==='ryh'?reflLine(rng,false):STR[n]||TF[n];
+const stepFor=(n,rng)=>n==='combo'?comboStep(rng):n==='tr'?trans(rng):n==='rxk'?reflLine(rng,true):n==='ryh'?reflLine(rng,false):STR[n]||TF[n];
 function coordSet(kinds){
   const rng=(a)=>{const o=[];for(let v=-a;v<=a;v++)o.push(v);return o},mult=m=>rng(LIM).filter(v=>v%m===0);
   if(kinds.includes('d14'))return mult(4);if(kinds.includes('d13'))return mult(3);if(kinds.includes('dh'))return mult(2).filter(v=>Math.abs(v)<LIM);
@@ -990,7 +993,7 @@ function makeTrans(){
   const k=st.tShape,lineMode=k===2,parent=lineMode&&!!st.tParent,rng=mulberry32(hashStr(`t-${st.tRound}-${st.tType}-${st.tShape}${gridSalt()}${parent?'-par':''}`));
   const ROT=['r90','r270','r180'],RF=['rx','ry','ryx','rxk','ryh'],DL=['d2','d3','dh','d13','d14'];
   const SG=lineMode?Object.keys(STR):[];
-  const pools={tr:['tr'],rf:RF,rot:ROT,dil:DL.concat(SG),mix:['tr'].concat(RF,ROT,DL,SG)};
+  const pools={tr:['tr'],rf:RF,rot:ROT,dil:DL.concat(SG),mix:['tr'].concat(RF,ROT,DL,SG,lineMode?['combo']:[]),combo:['combo']};
   const pool=st.tType==='two'?(lineMode?['tr','rx','ry','rxk','ryh','d2','dh','v2','h2']:['tr','rx','ry','rxk','ryh','r90','r270','r180']):pools[st.tType].filter(x=>!lineMode||!ROT.includes(x));
   const PX=['ryx','d2','d3','dh','d13','d14'];
   if(parent){for(let i=pool.length-1;i>=0;i--)if(PX.includes(pool[i]))pool.splice(i,1)}
@@ -1033,10 +1036,11 @@ function slopeNote(A,B){
   return`The slope changed from ${bSlope(A)} to ${bSlope(B)}.`}
 const rhs=B=>builtHTML(B).replace(/^y = /,'');
 const RTIP={tr:'Add to x to move right (subtract to move left). Add to y to move up (subtract to move down).',rx:'Only y changes: every y-value becomes its opposite.',ry:'Only x changes: every x-value becomes its opposite.',ryx:'x and y trade places.',r90:'The new x is the opposite of the old y, and the new y is the old x.',r270:'The new x is the old y, and the new y is the opposite of the old x.',r180:'Both coordinates become their opposites.',d2:'Both coordinates are doubled.',dh:'Both coordinates are cut in half.'};
-function lineMoves(){
-  const names=['f','g','h'],Ls=TR.stages.map(P=>built(P[0],P[1])),INV='<sup>−1</sup>';
+function lineMoves(stepsArg){
+  const steps=stepsArg||TR.steps,names=['f','g','h'],Ls=stepsArg?[]:TR.stages.map(P=>built(P[0],P[1])),INV='<sup>−1</sup>';
   const invHTML=B=>builtHTML({s:S(B.s.d*B.c.d,B.s.n*B.c.d),c:S(-B.c.n*B.s.d,B.c.d*B.s.n)}).replace(/^y = /,'');
-  return TR.steps.map((s,i)=>{const F=names[i],G=names[i+1],key=s.key||'tr',Lp=Ls[i];let eq,tip;
+  return steps.map((s,i)=>{const F=names[i],G=names[i+1],key=s.key||'tr',Lp=Ls[i];let eq,tip;
+    if(key==='combo'){const c=comboEq(s,F,G);return{eq:c.eq,key,s,i,fn:true,help:`<p><b>${steps.length>1?`Step ${i+1} in words`:'In words'}:</b> ${s.txt}.</p><p>${c.tip}</p>`}}
     const invNote=()=>`Here ${F}(x) = ${rhs(Lp)}, so ${F}${INV}(x) = ${invHTML(Lp)}.`;
     if(key==='tr'){const inner=s.a>0?`x − ${s.a}`:s.a<0?`x + ${-s.a}`:'x',outer=s.b>0?` + ${s.b}`:s.b<0?` − ${-s.b}`:'';
       eq=`${G}(x) = ${F}(${inner})${outer}`;
@@ -1056,18 +1060,30 @@ function lineMoves(){
     else if(key==='ryx'){eq=`${G}(x) = ${F}${INV}(x)`;tip=`${F}${INV} is the <b>inverse</b> of ${F}: swap x and y. Swapping x and y reflects the line over the line y = x. ${invNote()}`}
     else if(key==='r90'){eq=`${G}(x) = ${F}${INV}(−x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>inside</b> then flips every x-value. Together they turn the line 90° counterclockwise about the origin. ${invNote()}`}
     else{eq=`${G}(x) = −${F}${INV}(x)`;tip=`${F}${INV} swaps x and y, and the negative sign <b>outside</b> then flips every y-value. Together they turn the line 90° clockwise about the origin. ${invNote()}`}
-    return{eq,key,s,i,fn:true,help:`<p><b>${TR.steps.length>1?`Step ${i+1} in words`:'In words'}:</b> ${s.txt}.</p><p>${tip}</p>`}});
+    return{eq,key,s,i,fn:true,help:`<p><b>${steps.length>1?`Step ${i+1} in words`:'In words'}:</b> ${s.txt}.</p><p>${tip}</p>`}});
 }
 let tHelp=false,tHelpKey='';
 let TR=null;const TSTEPS=3,LET='ABCD';
 function renderTrans(){
-  if(st.tShape===2&&st.tType==='rot')st.tType='tr';
-  $('#tstart').hidden=st.tShape!==2;setPressed('#tstart','p',st.tParent?1:0);
-  $('#ttype [data-t=rot]').hidden=st.tShape===2;
+  if(st.tParent&&st.tShape===2){st.tShape=5;st.tParentFn='lin';st.tParent=0}
+  const isFn=st.tShape===5;
+  if((st.tShape===2||isFn)&&st.tType==='rot')st.tType='tr';
+  if(st.tShape!==2&&!isFn&&st.tType==='combo')st.tType='tr';
+  $('#tstart').hidden=!isFn;setPressed('#tstart','p',st.tParentFn||'lin');
+  $('#ttype [data-t=rot]').hidden=st.tShape===2||isFn;$('#ttype [data-t=combo]').hidden=!(st.tShape===2||isFn);
+  if(isFn){setPressed('#ttype','t',st.tType);setPressed('#tshape','k',5);TR=makeFnRound(st.tRound);
+    $('#tTitle').textContent=`Round ${st.tRound}`;
+    $('#tBadge').textContent=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',str:'Stretch',combo:'Combined'}[TR.steps[0].g]||'Move';
+    const hk=`${st.tRound}-${st.tType}-${st.tShape}-${st.tParentFn}`;if(hk!==tHelpKey){tHelpKey=hk;tHelp=false}
+    $('#tBody').innerHTML=renderFnTrans();const hb=$('#tHelpBtn');if(hb)hb.onclick=()=>{tHelp=!tHelp;renderTrans()};tSync();renderTTry();
+    $('#tDots').innerHTML=Array.from({length:TSTEPS},(_,i)=>`<i class="${i<=st.tStep?'on':''}"></i>`).join('');
+    $('#tBack').disabled=st.tStep===0&&st.tRound===1;$('#tNext').textContent=['Give the move \u25b6','Reveal the graph \u25b6','Next round \u25b6'][st.tStep];
+    const c=roster((st.tRound-1)*6,6);$('#tcrew').innerHTML=`<b>Point crew</b><span>${c.slice(0,5).map(n=>'#'+n).join(', ')}</span><b>Rule checker</b><span>#${c[5]}</span>`;
+    drawTrans();save();return}
   setPressed('#ttype','t',st.tType);setPressed('#tshape','k',st.tShape);
   TR=makeTrans();
   $('#tTitle').textContent=`Round ${st.tRound}`;
-  const g=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',rot:'Rotation',dil:'Dilation',str:'Stretch'}[TR.steps[0].g];
+  const g=TR.steps.length>1?'Two-step':{tr:'Translation',rf:'Reflection',rot:'Rotation',dil:'Dilation',str:'Stretch',combo:'Combined'}[TR.steps[0].g];
   $('#tBadge').textContent=g;
   const L=TR.shape.map((p,i)=>`<b>${LET[i]}</b> ${pt(p)}`).join('&emsp; ');
   const isLine=st.tShape===2;
@@ -1097,7 +1113,9 @@ const transSvg=$('#transSvg');
 let TV=5;
 function transExt(){const pts=TR.stages.flat();TR.steps.forEach(s=>{if(s.c!=null)pts.push([s.c,s.c])});if(TR.L0)[TR.L0,TR.L1].forEach(B=>pts.push([0,Math.max(-LIM,Math.min(LIM,B.c.n/B.c.d))]));return extOf(pts)}
 function drawTrans(){
-  if(!TR)return;const K=kit(transSvg,viewFor('trans',transExt(),`${st.tRound}-${st.tType}-${st.tShape}-${LIM}`));if(!K)return;TV=K.V;showZoom('trans',K.V);let o=K.o;const{X,Y,u}=K;
+  if(!TR)return;
+  if(TR.fn){const K=kit(transSvg,viewFor('trans',fnExt(),`${st.tRound}-${st.tType}-fn-${st.tParentFn}-${LIM}`));if(!K)return;TV=K.V;showZoom('trans',K.V);transSvg.innerHTML=K.o+drawFn(K);return}
+  const K=kit(transSvg,viewFor('trans',transExt(),`${st.tRound}-${st.tType}-${st.tShape}-${LIM}`));if(!K)return;TV=K.V;showZoom('trans',K.V);let o=K.o;const{X,Y,u}=K;
   if(st.tShape===2){transSvg.innerHTML=o+drawLineTrans(K);return}
   const poly=(P,col,op,dash='')=>`<polygon points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="3" stroke-dasharray="${dash}" stroke-linejoin="round"/>`;
   const labels=(P,col,pr)=>{const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
@@ -1129,7 +1147,7 @@ const E=()=>TV+1.4;
 function tStep(d){st.tStep+=d;if(st.tStep>=TSTEPS){st.tRound++;st.tStep=0}if(st.tStep<0){if(st.tRound>1){st.tRound--;st.tStep=TSTEPS-1}else st.tStep=0}renderTrans()}
 $('#tNext').onclick=()=>tStep(1);$('#tBack').onclick=()=>tStep(-1);$('#tNew').onclick=()=>{st.tRound++;st.tStep=0;renderTrans()};
 $('#ttype').onclick=e=>{const b=e.target.closest('button');if(b){st.tType=b.dataset.t;st.tStep=0;renderTrans()}};
-$('#tstart').onclick=e=>{const b=e.target.closest('button');if(b){st.tParent=+b.dataset.p;st.tStep=0;renderTrans()}};
+$('#tstart').onclick=e=>{const b=e.target.closest('button');if(b){st.tParentFn=b.dataset.p;st.tStep=0;renderTrans()}};
 $('#tshape').onclick=e=>{const b=e.target.closest('button');if(b){st.tShape=+b.dataset.k;st.tStep=0;renderTrans()}};
 const tRO=new ResizeObserver(drawTrans);tRO.observe(transSvg);
 
@@ -1179,7 +1197,7 @@ function ppCheck(){
       else if(!base.v&&base.n!==0&&!bs.v&&sameS(bs,S(base.d,base.n)))m='You flipped the fraction, but the sign has to change too.';
       else m='It goes through P. Now fix the slope: perpendicular lines need the opposite reciprocal of Crew A’s slope.'}
     ppRes={ok:false,msg:m}}
-  renderPPTry();drawPlane();
+  if(ppRes&&ppRes.ok)confetti();renderPPTry();drawPlane();
 }
 function ppDrawExtra(X,Y,u,E){
   if(!ppPts.length)return'';let o='';
@@ -1193,9 +1211,10 @@ planeSvg.addEventListener('click',e=>{if(!ppTarget())return;const P=tapPoint(pla
   ppRes=null;renderPPTry();drawPlane()});
 
 let tPts=[],tRes=null,tKey='';
-function tSync(){const k=`${st.tRound}-${st.tStep}-${st.tType}-${st.tShape}`;if(k!==tKey){const keep=tRes&&k.split('-')[0]===tKey.split('-')[0]&&st.tStep===2;tKey=k;if(!keep){tPts=[];tRes=null}}}
+function tSync(){const k=`${st.tRound}-${st.tStep}-${st.tType}-${st.tShape}${st.tShape===5?st.tParentFn:''}`;if(k!==tKey){const keep=tRes&&k.split('-')[0]===tKey.split('-')[0]&&st.tStep===2;tKey=k;if(!keep){tPts=[];tRes=null}}}
 const primes=()=>LET.slice(0,st.tShape).split('').map(c=>c+'′');
 function renderTTry(){
+  if(TR&&TR.fn)return renderFnTry();
   if(st.tShape===2)return renderLineTry();
   const box=$('#tTry');
   if(st.tStep!==1){box.innerHTML=tRes&&st.tStep===2?`<div class="try"><p class="hint">Circles show the points tapped before the reveal: green right, red not yet.</p></div>`:'';return}
@@ -1209,13 +1228,127 @@ function tCheck(){
   else{const setOk=tPts.every(p=>img.some(q=>q+''===p+''));
     const hint=TR.steps.length>1?'Do step 1 to every point first, then do step 2.':{tr:'Every point slides the same distance in the same direction.',rf:'A reflected point is the same distance from the mirror line, on the other side.',rot:'Turn each point around the origin. For a 90° turn, x and y trade places and one of them changes sign.',dil:'Multiply both coordinates of each point by the scale factor.'}[TR.steps[0].g];
     tRes={ok:false,marks,msg:setOk?`You found the right spots, but the letters are mixed up. Tap them in order: ${L.join(', ')}.`:`${n} of ${img.length} right. Check ${L.filter((_,i)=>!marks[i]).join(' and ')}. ${hint}`}}
-  renderTTry();drawTrans();
+  if(tRes&&tRes.ok)confetti();renderTTry();drawTrans();
 }
 function tDrawExtra(X,Y,u){return tPts.length?stuMarks(X,Y,u,tPts,primes(),tRes?tRes.marks:null):''}
 transSvg.addEventListener('click',e=>{if(!TR)return;
+  if(TR.fn){if(st.tStep>1)return;const P=tapPoint(transSvg,e);if(!P)return;const i=tPts.findIndex(p=>p+''===P+'');if(i>=0)tPts.splice(i,1);else{tPts.push(P);if(tPts.length>8)tPts.shift()}tRes=null;renderTTry();drawTrans();return}
   if(st.tShape===2){if(st.tStep>1)return;const P=tapPoint(transSvg,e);if(!P)return;const i=tPts.findIndex(p=>p+''===P+'');if(i>=0)tPts.splice(i,1);else{tPts.push(P);if(tPts.length>2)tPts.shift()}tRes=null;renderTTry();drawTrans();return}
   if(st.tStep!==1)return;const P=tapPoint(transSvg,e);if(!P)return;
   if(tPts.length>=st.tShape)return;tPts.push(P);tRes=null;renderTTry();drawTrans()});
+
+/* ---------- Confetti ---------- */
+function confetti(){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+  const W=c.width=innerWidth,H=c.height=innerHeight,g=c.getContext('2d'),cols=['#2F6DB5','#2E8B57','#C9A227','#C2408A','#E07B1F','#8A4FBF','#1A9AA0'];
+  const P=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function tick(t){const dt=t-t0;g.clearRect(0,0,W,H);
+    P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.max(0,1-dt/2200);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
+    if(dt<2200)requestAnimationFrame(tick);else c.remove()})(t0);
+}
+
+/* ---------- Combined move: g(x) = A f(x - H) + K ---------- */
+function numHTML(v){if(Number.isInteger(v))return N(v);for(let d=2;d<=12;d++){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9)return`${n<0?MINUS:''}${fracH(Math.abs(n),d)}`}return N(Math.round(v*100)/100)}
+const coefHTML=v=>v===1?'':v===-1?MINUS:numHTML(v);
+const innerX=h=>h===0?'x':h>0?`x ${MINUS} ${numHTML(h)}`:`x + ${numHTML(-h)}`;
+const tailK=k=>k===0?'':k>0?` + ${numHTML(k)}`:` ${MINUS} ${numHTML(-k)}`;
+function comboStep(rng){const R=Math.round(4*zoomZ()),AS=[-1,2,-2,3,-3,.5,-.5,1];let A,H,K;
+  do{A=AS[ri(rng,AS.length)];H=ri(rng,2*R+1)-R;K=ri(rng,2*R+1)-R}while((A!==1)+(H!==0)+(K!==0)<2);
+  const parts=[];if(A<0)parts.push('reflect over the x-axis');if(Math.abs(A)!==1)parts.push(`${Math.abs(A)>1?'stretch':'shrink'} vertically by a factor of ${Math.abs(A)===.5?'\u00bd':Math.abs(A)}`);
+  if(H)parts.push(`shift ${Math.abs(H)} ${H>0?'right':'left'}`);if(K)parts.push(`shift ${Math.abs(K)} ${K>0?'up':'down'}`);
+  const t=parts.join(', then ');
+  return{f:([x,y])=>[x+H,A*y+K],txt:t[0].toUpperCase()+t.slice(1),rule:`(x, y) \u2192 (${tx('x',H)}, ${A===1?'y':A===-1?MINUS+'y':(Math.abs(A)===.5?(A<0?MINUS:'')+'\u00bd':A)+'y'}${K?(K>0?' + '+K:' '+MINUS+' '+(-K)):''})`,g:'combo',key:'combo',A,H,K}}
+function comboEq(s,F,G){
+  const eq=`${G}(x) = ${coefHTML(s.A)}${F}(${innerX(s.H)})${tailK(s.K)}`,bits=[];
+  if(s.A!==1){const a=Math.abs(s.A),at=a===.5?'\u00bd':a;bits.push(`The <b>${s.A<0?MINUS:''}${a===1?'':at}</b> in front ${s.A<0?'flips the graph over the x-axis':''}${s.A<0&&a!==1?' and ':''}${a!==1?`${a>1?'stretches':'shrinks'} it vertically by ${at}`:''}.`)}
+  if(s.H)bits.push(`Inside, <b>${innerX(s.H)}</b> shifts it ${Math.abs(s.H)} to the ${s.H>0?'right':'left'} (the opposite of the sign).`);
+  if(s.K)bits.push(`Outside, <b>${tailK(s.K).trim()}</b> shifts it ${Math.abs(s.K)} ${s.K>0?'up':'down'}.`);
+  return{eq,tip:bits.join(' ')+(s.A!==1&&s.K?' Do the stretch or flip first, then the shifts.':'')}}
+
+/* ---------- Parent functions ---------- */
+const PARENTS={lin:{f:x=>x,html:'x',keys:[[0,0],[1,1]]},abs:{f:x=>Math.abs(x),html:'|x|',keys:[[0,0]]},quad:{f:x=>x*x,html:'x<sup>2</sup>',keys:[[0,0]]},exp:{f:x=>2**x,html:'2<sup>x</sup>',keys:[[0,1]],asym:0}};
+const STRF={...STR,v13:vs(1,3),h3:hs(3,1)};
+function applyFn(F,s){const k=s.key;
+  return k==='tr'?x=>F(x-s.a)+s.b:k==='rx'?x=>-F(x):k==='ry'?x=>F(-x):k==='rxk'?x=>2*s.c-F(x):k==='ryh'?x=>F(2*s.c-x):k==='vs'?x=>s.kn/s.kd*F(x):k==='hs'?x=>F(s.kn/s.kd*x):x=>s.A*F(x-s.H)+s.K}
+function trackP(P,s){let{a,b,h,k}=P;const K=s.key;
+  if(K==='tr'){h+=s.a;k+=s.b}else if(K==='rx'){a=-a;k=-k}else if(K==='ry'){b=-b;h=-h}else if(K==='rxk'){a=-a;k=2*s.c-k}else if(K==='ryh'){b=-b;h=2*s.c-h}
+  else if(K==='vs'){const m=s.kn/s.kd;a*=m;k*=m}else if(K==='hs'){const m=s.kn/s.kd;b*=m;h/=m}else{a*=s.A;k=s.A*k+s.K;h+=s.H}
+  return{a,b,h,k}}
+function fnFormula(par,P,G){const{a,b,h,k}=P;
+  if(par==='lin'){const m=a*b,c=k-a*b*h;const ms=m===1?'x':m===-1?MINUS+'x':`${numHTML(m)}x`;return`${G}(x) = ${ms}${tailK(c)}`}
+  if(par==='abs')return`${G}(x) = ${coefHTML(a*Math.abs(b))}|${innerX(h)}|${tailK(k)}`;
+  if(par==='quad'){const A=a*b*b,inn=innerX(h);return`${G}(x) = ${coefHTML(A)}${h===0?'x':`(${inn})`}<sup>2</sup>${tailK(k)}`}
+  const ex=b===1?innerX(h):b===-1?(h===0?MINUS+'x':h>0?`${numHTML(h)} ${MINUS} x`:`${MINUS}x ${MINUS} ${numHTML(-h)}`):(h===0?`${numHTML(b)}x`:`${numHTML(b)}(${innerX(h)})`);
+  return`${G}(x) = ${coefHTML(a)}${a!==1&&a!==-1?'\u00b7':''}2<sup>${ex}</sup>${tailK(k)}`}
+const onFn=(F,p)=>{const y=F(p[0]);return isFinite(y)&&Math.abs(y-p[1])<1e-9};
+function fnLattice(F,lim){const o=[];for(let x=-lim;x<=lim;x++){const y=F(x);if(isFinite(y)&&Math.abs(y-Math.round(y))<1e-9&&Math.abs(y)<=lim)o.push([x,Math.round(y)])}return o}
+const fnMemo={};
+function makeFnRound(round,noPrev){
+  const mk=`${round}-${st.tType}-${st.tParentFn}-${LIM}`;if(!noPrev&&fnMemo[mk])return fnMemo[mk];
+  const res=makeFnRound_(round);fnMemo[mk]=res;return res}
+function makeFnRound_(round){
+  const par=st.tParentFn||'lin',PF=PARENTS[par],rng=mulberry32(hashStr(`fn-${round}-${st.tType}-${par}${gridSalt()}`));
+  const even=par==='abs'||par==='quad';
+  const RF=['rx','ry','rxk','ryh'].filter(x=>!(even&&x==='ry')),DL=['v2','v3','vh','v13','h2','hh','h13','h3'];
+  const pools={tr:['tr'],rf:RF,dil:DL,combo:['combo'],mix:['tr','combo'].concat(RF,DL),two:['tr','rx','rxk','ryh','v2','vh','h2'].concat(even?[]:['ry'])};
+  const pool=pools[st.tType]||pools.mix,first=cyclePick(pool,round,`fn-${st.tType}-${par}${gridSalt()}`);
+  const prev=round>1?makeFnRound(round-1):null;
+  for(let t=0;t<6000;t++){
+    const lead=t<4000?first:pool[ri(rng,pool.length)];let kinds=[lead];
+    if(st.tType==='two'){let b2;do{b2=pool[ri(rng,pool.length)]}while(b2===lead);kinds=[lead,b2]}
+    const steps=kinds.map(n=>n==='combo'?comboStep(rng):n==='tr'?trans(rng):n==='rxk'?reflLine(rng,true):n==='ryh'?reflLine(rng,false):STRF[n]||TF[n]);
+    let g=PF.f,P={a:1,b:1,h:0,k:0};steps.forEach(s=>{g=applyFn(g,s);P=trackP(P,s)});
+    if(![-3,-2,-1,0,1,2,3].some(x=>Math.abs(g(x)-PF.f(x))>1e-9))continue;
+    const pts=fnLattice(g,LIM);if(pts.length<3)continue;
+    const keyTo=PF.keys.map(p=>steps.reduce((q,s)=>s.f(q),p));
+    if(keyTo.some(p=>Math.abs(p[0])>LIM-1||Math.abs(p[1])>LIM-1))continue;
+    let asym=null;if(par==='exp'){asym=P.k;if(Math.abs(asym)>LIM-1)continue}
+    const formula=fnFormula(par,P,'fgh'[steps.length]);
+    if(prev&&prev.formula===formula&&t<5000)continue;
+    return{fn:true,par,steps,g,P,pts,keyFrom:PF.keys,keyTo,asym,formula};
+  }
+}
+function renderFnTrans(){
+  const LM=lineMoves(TR.steps),PF=PARENTS[TR.par],fq=`f(x) = ${PF.html}`;let h='';
+  if(st.tStep===0)h=`<p class="who">Point crew, build this function (the parent function):</p><p class="big a">${fq}</p><p class="say">Have five students stand on whole-number points of the graph so the class can see its shape. Seats: list three points on f.</p>`;
+  else{h=`<p class="say">Parent function: <b class="eq" style="color:var(--blue)">${fq}</b></p><p class="who">The move${LM.length>1?'s':''}: read the equation</p>`+LM.map((m,i)=>`<p class="big b" style="font-size:clamp(24px,2.8vw,32px)">${LM.length>1?`${i+1}. `:''}<span class="eq">${m.eq}</span></p>`).join('');
+    if(st.tStep===1)h+=`<div class="nav"><button type="button" class="btn" id="tHelpBtn" aria-expanded="${tHelp}">${tHelp?'Hide help':'Help: say it in words'}</button></div>${tHelp?`<div class="work">${LM.map(m=>m.help).join('')}</div>`:''}<p class="say">Point crew: move to whole-number points on the <b>new</b> graph. Seats: sketch it and label two points.</p>`;
+    else{const kf=TR.keyFrom.map((p,i)=>`${pt(p)} on f moves to ${pt(TR.keyTo[i].map(v=>Math.round(v*1000)/1000))} on ${'fgh'[LM.length]}`).join('; ');
+      h+=`<p class="who">New function:</p><p class="big b" style="font-size:clamp(24px,2.8vw,32px)"><span class="eq">${TR.formula}</span></p><div class="work">${LM.map(m=>m.help).join('')}<p>${TR.par==='lin'?'Check point':TR.par==='exp'?'Key point':'Vertex'}: ${kf}.</p>${TR.par==='exp'?`<p>The asymptote y = 0 moves to <b>y = ${N(TR.asym)}</b>.</p>`:''}<p>Some points on the new graph: ${TR.pts.slice(0,4).map(pt).join(', ')}.</p></div>`}}
+  return h;
+}
+function renderFnTry(){
+  const box=$('#tTry');
+  if(st.tStep===2){box.innerHTML=tRes?`<div class="try"><p class="hint">Circles show the points tapped before the reveal.</p></div>`:'';return}
+  const name=st.tStep===0?'f':'fgh'[TR.steps.length];
+  box.innerHTML=`<div class="try"><p class="who">Try it online</p><p class="hint">Tap at least three whole-number points on ${name}. Tap a point again to remove it.</p>${tRes?`<div class="res ${tRes.ok?'ok':'no'}"><p>${tRes.msg}</p></div>`:''}<div class="nav"><button type="button" class="btn primary" id="tCheck"${tPts.length<3?' disabled':''}>Check my points</button><button type="button" class="btn" id="tClear">Clear points</button></div></div>`;
+  $('#tCheck').onclick=tCheckFn;$('#tClear').onclick=()=>{tPts=[];tRes=null;renderTTry();drawTrans()};
+}
+function tCheckFn(){
+  if(tPts.length<3)return;const F=st.tStep===0?PARENTS[TR.par].f:TR.g,name=st.tStep===0?'f':'fgh'[TR.steps.length];
+  const marks=tPts.map(p=>onFn(F,p)),n=marks.filter(Boolean).length,ok=n===tPts.length;let msg;
+  if(ok)msg=`<b>\u2713 All ${n} points are on ${name}!</b>${st.tStep===1?' Press Reveal to see the new function.':''}`;
+  else{const onF=st.tStep===1&&tPts.some((p,i)=>!marks[i]&&onFn(PARENTS[TR.par].f,p));
+    msg=`${n} of ${tPts.length} points are on ${name}. ${onF?'Some points are still on the original f. Apply the move to them. ':''}${st.tStep===1?'Help can say the move in words.':'Plug in an x-value to find its y-value.'}`}
+  tRes={ok,marks,msg};if(ok)confetti();renderTTry();drawTrans();
+}
+function fnExt(){return extOf([...TR.keyFrom,...TR.keyTo,...TR.pts.slice(0,3),...(TR.asym!=null?[[0,TR.asym]]:[])])}
+function drawFn(K){
+  const{X,Y,u,E}=K;let o='';
+  const curve=(F,col,w)=>{let d='',pen=false;for(let x=-E;x<=E+1e-9;x+=Math.min(.05,E/400)){const y=F(x);if(!isFinite(y)||Math.abs(y)>E+3){pen=false;continue}d+=`${pen?'L':'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;pen=true}
+    return`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" clip-path="${K.clip}"/>`};
+  if(st.tStep>=1)o+=curve(PARENTS[TR.par].f,'var(--blue)',4);
+  if(st.tStep>=2){
+    TR.steps.forEach(s=>{if(s.key==='rxk'||s.key==='ryh'||s.key==='rx'||s.key==='ry'){const m=s.key==='rx'?[-E,0,E,0]:s.key==='ry'?[0,-E,0,E]:s.key==='rxk'?[-E,s.c,E,s.c]:[s.c,-E,s.c,E];o+=`<line x1="${X(m[0])}" y1="${Y(m[1])}" x2="${X(m[2])}" y2="${Y(m[3])}" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 6" clip-path="${K.clip}"/>`}});
+    if(TR.asym!=null&&TR.asym!==0)o+=`<line x1="${X(-E)}" y1="${Y(TR.asym)}" x2="${X(E)}" y2="${Y(TR.asym)}" stroke="var(--ans)" stroke-width="2" stroke-dasharray="6 6"/>`;
+    o+=curve(TR.g,'var(--ans)',4);
+    TR.keyFrom.forEach((a,i)=>{const b=TR.keyTo[i];if(a+''!==b+'')o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="${K.arrow}"/>`;
+      o+=`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="7" fill="var(--blue)"/><circle cx="${X(b[0])}" cy="${Y(b[1])}" r="7" fill="var(--ans)"/>`});
+  }
+  return o+(tPts.length?stuMarks(X,Y,u,tPts,tPts.map((_,i)=>String(i+1)),tRes?tRes.marks:null):'');
+}
 
 /* ---------- Line transformations: equation in, any points out ---------- */
 const asLine=B=>({s:B.s,b:B.c.n});
@@ -1244,7 +1377,7 @@ function tCheckLine(){
     else if(sameS(bs,tgt.s))msg=`Right slope, but the line is in the wrong place. ${st.tStep===0?'Check where it crosses the y-axis.':'Read the move again; Help can say it in words.'}`;
     else if(onLine(tgt,p)||onLine(tgt,q))msg='One point is on the line. Check the other one.';
     else msg=st.tStep===0?'Not yet. Start at the y-intercept, then step out the slope.':'Not yet. Check both the slope and where the line crosses the y-axis. Help can say the move in words.'}
-  tRes={ok,marks:tPts.map(()=>ok),msg};renderTTry();drawTrans();
+  tRes={ok,marks:tPts.map(()=>ok),msg};if(ok)confetti();renderTTry();drawTrans();
 }
 function drawLineTrans(K){
   const{X,Y,u}=K;let o='';const full=(B,col,w)=>K.line(B.s.n/B.s.d,B.c.n/B.c.d,null,col,'',w);
